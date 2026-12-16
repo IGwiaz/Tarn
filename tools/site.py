@@ -4,9 +4,9 @@ from pathlib import Path
 from stamp import ROOT, stamp
 
 out = Path(sys.argv[1])
-shutil.copytree(ROOT / 'app', out, dirs_exist_ok=True)
-(out / 'index.html').write_text(stamp('web'), encoding='utf-8', newline='\n')
-(out / 'docker.html').write_text(stamp('docker'), encoding='utf-8', newline='\n')
+shutil.copytree(ROOT / 'app', out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('lang'))
+(out / 'index.html').write_bytes(stamp('web').encode('utf-8'))
+(out / 'docker.html').write_bytes(stamp('docker').encode('utf-8'))
 build, repo = int(os.environ['TARN_BUILD']), os.environ['GITHUB_REPOSITORY']
 page = stamp('app').encode('utf-8')
 (out / f'page-{build}.html').write_bytes(page)

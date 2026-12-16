@@ -1,1 +1,1 @@
-First version with an Update button.
+Tarn now speaks Polish. Choose it under Settings, Language. Names with letters such as Ł are now counted in full in your chord.

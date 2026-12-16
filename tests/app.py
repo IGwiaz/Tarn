@@ -38,7 +38,7 @@ def shot_cmd(to):
 
 def offer(html, build):
     data.mkdir(parents=True, exist_ok=True)
-    for n, t in [('page.html', html), ('build', str(build)), ('state', 'new')]: (data / n).write_text(t, encoding='utf-8', newline='\n')
+    for n, t in [('page.html', html), ('build', str(build)), ('state', 'new')]: (data / n).write_bytes(t.encode('utf-8'))
 
 
 def check(name, ok, more):
