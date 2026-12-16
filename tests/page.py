@@ -1,0 +1,101 @@
+"""Checks the page in a browser: it opens, plays, updates itself, and no label overlaps another.  python3 tests/page.py"""
+import asyncio, functools, hashlib, http.server, json, os, re, sys, threading
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
+PORT = 8731
+HOME = f'http://127.0.0.1:{PORT}/'
+os.environ.update(TARN_BUILD='5', TARN_VERSION='0.0.5', TARN_HOME=HOME)
+from stamp import ROOT, stamp
+
+files = {'': ('text/html', stamp('app').encode())}
+newer = stamp('app').replace('"build": 5', '"build": 6').encode()
+files['page-6.html'] = ('text/html', newer)
+
+
+def offer(**change):
+    files['version.json'] = ('application/json', json.dumps({'build': 6, 'version': '0.0.6', 'shell': 1, 'notes': 'Test', 'page': 'page-6.html', 'size': len(newer), 'sha256': hashlib.sha256(newer).hexdigest(), 'downloads': {'windows': 'https://github.com/x', 'mac': 'https://github.com/x', 'android': 'https://github.com/x'}, **change}).encode())
+
+
+class Web(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        p = self.path.split('?')[0].lstrip('/')
+        kind, body = files.get(p) or (None, None)
+        if body is None and (ROOT / 'app' / p).is_file():
+            kind, body = {'css': 'text/css', 'woff2': 'font/woff2'}.get(p.split('.')[-1], 'application/octet-stream'), (ROOT / 'app' / p).read_bytes()
+        self.send_response(200 if body is not None else 404)
+        self.send_header('Content-Type', kind or 'text/plain')
+        self.end_headers()
+        self.wfile.write(body or b'')
+
+    def log_message(self, *a): pass
+
+
+SHELL = "window.GOT=[];window.TarnShell={shell:()=>1,ready:b=>GOT.push(['ready',b]),install:(b,p)=>GOT.push(['install',b,p.length]),open:u=>GOT.push(['open',u])}"
+LOOK = (Path(__file__).parent / 'overlap.js').read_text()
+bad = []
+
+
+def check(name, ok, more=''):
+    print('ok  ' if ok else 'BAD ', name, more)
+    if not ok: bad.append(name)
+
+
+async def main():
+    threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Web).serve_forever, daemon=True).start()
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
+        errors = []
+        q = await b.new_page(viewport={'width': 1440, 'height': 900})
+        q.on('pageerror', lambda e: errors.append(str(e)))
+        await q.add_init_script(SHELL)
+        await q.goto(HOME)
+        await q.wait_for_timeout(1200)
+        check('reports that it started', ['ready', 5] in await q.evaluate('GOT'))
+        await q.click('#play'); await q.wait_for_timeout(1500)
+        check('plays', (await q.inner_text('#play')).strip() == 'Pause')
+
+        async def update(want):
+            await q.reload(); await q.wait_for_timeout(600)
+            await q.click('[data-act=dlg][data-v=set]')
+            await q.click('[data-act=upcheck]'); await q.wait_for_timeout(500)
+            t = await q.inner_text('#upd')
+            check(f'update: {want}', want in t, '' if want in t else t)
+        files.pop('version.json', None); await update('Could not reach GitHub')
+        offer(build=5); await update('You have the latest version')
+        offer(sha256='0' * 64); await update('Version 0.0.6 is ready')
+        await q.click('[data-act=upget]'); await q.wait_for_timeout(700)
+        check('refuses a damaged download', 'nothing was changed' in await q.inner_text('#upd') and not any(g[0] == 'install' for g in await q.evaluate('GOT')))
+        offer(shell=2); await update('Download the new app')
+        await q.click('[data-act=upopen]')
+        check('opens the download', ['open', 'https://github.com/x'] in await q.evaluate('GOT'))
+        offer(); await update('Version 0.0.6 is ready')
+        await q.click('[data-act=upget]'); await q.wait_for_timeout(1200)
+        check('hands over the new page', ['install', 6, len(newer.decode())] in await q.evaluate('GOT'))
+
+        seen = {}
+        for w, h in [(360, 740), (412, 915), (1000, 720), (1440, 900)]:
+            for layout in ['clean', 'adv'] if w >= 900 else ['clean']:
+                for skin in ['lake', 'glass', 'material', 'retro']:
+                    c = await b.new_context(viewport={'width': w, 'height': h}, reduced_motion='reduce')
+                    q = await c.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
+                    await q.goto(HOME); await q.evaluate('document.fonts.ready.then(()=>1)')
+                    tap = lambda s: q.evaluate('s=>document.querySelector(s)?.click()', s)
+
+                    async def look(where):
+                        await q.wait_for_timeout(40)
+                        for o in await q.evaluate(LOOK): seen.setdefault(o, f'{w} {layout} {skin} {where}')
+                    await tap('[data-act=dlg][data-v=set]'); await tap(f'#set [data-v={skin}]'); await tap(f'#set [data-act=layout][data-v={layout}]'); await look('settings')
+                    await q.evaluate("document.querySelector('dialog[open]').close()")
+                    for t in ['tones', 'layers', 'bowls', 'space', 'numbers', 'saved']: await tap(f'#tabs [data-v={t}]'); await look(t)
+                    for v in ['sand', 'orbit', 'vortex', 'water']: await tap(f'#views [data-v={v}]'); await look(v)
+                    for hz in ['440.123', '12543.85', '7.83']: await q.fill('#hz', hz); await q.press('#hz', 'Enter'); await look(hz)
+                    await tap('#sing'); await q.wait_for_timeout(150); await look('singing')
+                    await c.close()
+        check('no label overlaps another', not seen, json.dumps(seen, indent=1, ensure_ascii=False) if seen else '')
+        check('no errors in the page', not errors, str(errors or ''))
+        await b.close()
+    sys.exit(bool(bad))
+
+asyncio.run(main())

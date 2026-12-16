@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tarn sound prototype</title>
+<meta name="claude:search" content="A playable prototype of a sound frequency generator app tuned to A = 432 Hz, in deep lake greens and blues. Drag beads around the rim of a round bowl to tune up to six tones, tap the bowl to strike it in bronze, glass, crystal and other materials, and watch water, sand, orbit, knot, seed and wave visuals. Exports orbit and seed figures as images or sand table tracks. 192 described presets, guided journeys, a numerology chord and vortex, clean and advanced layouts, binaural beats, noise, reverb, sleep timer. Singing bowl, cymatics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:FLAR,VOLM,wght@0..100,0..100,200..700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#04252c;--lake:#07353e;--moss:#0b4540;--fern:#17635a;--reed:#2c8a76;--mist:#dcf1e7;--fog:#a3cbc0;--lichen:#c3e3a1;--on:#04252c;--onreed:#fff;--well:#04252c;--hov:#0f504a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--lake);color:var(--mist);font:16px/1.45 Commissioner,"Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--lichen);outline-offset:2px}
+h2{font-size:20px;font-weight:500;font-variation-settings:"FLAR" 100;margin:0 0 10px;line-height:1.2}
+p{margin:0}.soft{color:var(--fog);font-size:15px}
+.sec section+section,form+section{margin-top:28px}h3{font-size:18px;font-weight:500;margin:0 0 8px;line-height:1.2}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c,var(--lichen)) var(--p),var(--well) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c,var(--lichen)) var(--p),var(--well) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--mist);border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--mist);border:0}
+.seg{display:flex;background:var(--deep);border-radius:22px;padding:3px}
+.seg button{flex:1 1 auto;padding:0 8px;border-radius:19px;color:var(--fog);min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--reed);color:var(--onreed)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="glow" aria-hidden="true"></div>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:64px}
+header{display:flex;align-items:center;gap:6px;padding:6px 16px 0}
+header h1{font-size:24px;font-weight:400;font-variation-settings:"FLAR" 100,"VOLM" 60;margin:0;flex:1;line-height:1}
+header button{padding:0 12px;border-radius:22px;color:var(--fog);font-size:15px}header button:hover,header button.on{color:var(--mist);background:var(--moss)}
+#stage{padding:0 16px 14px;display:flex;flex-direction:column;align-items:center}
+#views{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#views button{flex:none;padding:0 11px;color:var(--fog);font-size:15px;border-radius:22px}
+#views button[aria-pressed=true]{color:var(--lichen);font-weight:600}
+#vessel{position:relative;width:min(100%,clamp(280px,42dvh,460px));aspect-ratio:1;margin:2px 0 4px;user-select:none;-webkit-user-select:none}
+#vessel canvas{position:absolute;inset:11%;width:78%;height:78%;border-radius:50%}
+#rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#rim .band{pointer-events:stroke;touch-action:none;cursor:grab}
+#rim text{fill:var(--mist);font-size:17px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#rim .bead{pointer-events:all;touch-action:none;cursor:grab}
+#rim .bead text{fill:#04252c;font-weight:700;font-size:17px}
+#tap{position:absolute;inset:11%;width:78%;height:78%;border-radius:50%}
+#read{display:flex;align-items:center;justify-content:center;width:100%;max-width:460px}
+#read button{width:44px;flex:none;color:var(--fog);border-radius:22px;font-size:18px}#read button:hover{background:var(--moss);color:var(--mist)}
+#read .n{font-size:26px;font-weight:300}
+#hzw{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px}
+#hz{width:6ch;background:none;border:0;border-bottom:1px solid transparent;text-align:right;font-size:clamp(34px,9.6vw,50px);font-weight:300;line-height:1.1;padding:0;font-variation-settings:"FLAR" 100}
+#hz:hover,#hz:focus{border-color:var(--reed);outline:0}
+#hzw span{font-size:20px;color:var(--fog)}
+#sub{min-height:22px;text-align:center;color:var(--fog);font-size:15px}
+#tr{width:100%;max-width:460px;grid-template-columns:48px minmax(0,1fr) 40px}#tr[hidden]{display:none}
+#mal{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}#mal.on{opacity:1}
+#mal i{position:absolute;left:46.2%;top:7.6%;width:7.6%;height:7.6%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#e3bd8c,#9a6a40 55%,#4d311d);box-shadow:0 2px 5px #02161b}
+.go2{position:absolute;bottom:0;width:clamp(54px,15.2%,74px);aspect-ratio:1;border-radius:50%;background:var(--fern);color:var(--mist);display:grid;place-content:center;justify-items:center;gap:2px;font-size:14px;line-height:1;transition:background .3s,color .3s}
+.go2:hover{background:var(--reed)}.go2.on{background:var(--lichen);color:var(--on);font-weight:600}.go2 svg{width:22px;height:22px}
+#play{left:0}#sing{right:0}
+#exp{position:absolute;top:0;right:0;padding:0 14px;min-height:40px;border-radius:20px;background:var(--fern);font-size:15px}#exp[hidden]{display:none}
+#chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:460px;gap:6px;margin-top:12px}
+#chips>*{position:relative;display:grid}
+#chips button{height:52px;border-radius:12px;font-size:14px;background:var(--moss);color:var(--fog);display:grid;place-content:center;justify-items:center;gap:4px;line-height:1}
+#chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#chips button.sel{background:var(--fern);color:#fff;box-shadow:inset 0 0 0 2px var(--c)}
+#chips button.x{position:absolute;top:-16px;right:-12px;width:40px;height:40px;min-height:0;background:none;font-size:17px;color:#04252c}
+#chips button.x::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--mist)}#chips button.x span{position:relative}
+#toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s;background:var(--mist);color:#04252c;border-radius:26px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px;z-index:5;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{font-weight:600;padding:0 14px}
+#vol{width:100%;max-width:460px;margin-top:6px;grid-template-columns:60px minmax(0,1fr) 44px}
+#chips button.add{background:none;box-shadow:inset 0 0 0 1px var(--fern);font-size:22px;font-weight:300}
+#chips button.none{background:none;opacity:.5;box-shadow:inset 0 0 0 1px var(--fern);cursor:default}
+</style>
+<div id="app">
+<aside id="left" class="col"></aside>
+<header><h1>Tarn</h1><button id="timer" data-act="dlg" data-v="sleep">Timer</button><button data-act="dlg" data-v="set">Settings</button></header>
+<main id="stage">
+<div id="views" role="group" aria-label="Visual"></div>
+<div id="vessel">
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="cv" aria-hidden="true"></canvas>
+<button id="tap" aria-label="Strike the bowl"></button>
+<svg id="rim" viewBox="0 0 400 400" aria-hidden="true"></svg>
+<svg id="beads" viewBox="0 0 400 400" aria-hidden="true"></svg>
+<div id="mal" aria-hidden="true"><i></i></div>
+<div id="fsg"></div><p id="fsw" aria-hidden="true"></p><p id="fsy" aria-hidden="true"></p><div id="fsb"></div>
+<button id="full" data-act="full" aria-label="Full screen visual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="play" class="go2" data-act="play"></button><button id="sing" class="go2" data-act="sing"></button><button id="exp" data-act="export" aria-label="Export this design" title="Export this design" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg></button>
+</div>
+<div id="read"><button data-act="oct" data-v="-1" aria-label="Down one octave">÷2</button><button class="n" data-act="nudge" data-v="-1" aria-label="Lower by 0.1 hertz">−</button>
+<label id="hzw"><input id="hz" inputmode="decimal" autocomplete="off" aria-label="Frequency in hertz"><span>Hz</span></label>
+<button class="n" data-act="nudge" data-v="1" aria-label="Raise by 0.1 hertz">+</button><button data-act="oct" data-v="1" aria-label="Up one octave">×2</button></div>
+<div id="subrow"><p id="sub" aria-live="polite"></p><span id="bw" aria-hidden="true"></span></div>
+<div id="ses" hidden><p><b id="sesn"></b><span id="sest"></span></p><input type="range" id="sesr" data-r="ses" min="0" max="1" step="0.001" aria-label="Position in the journey"><button data-act="sesx">End</button><em id="sesay" aria-live="polite"></em></div>
+<label id="tr" class="f" hidden><span>Turns</span><input type="range" data-r="turns" id="trnM" min="6" max="240" step="1"><output></output></label>
+<div id="vx" hidden><label class="f"><span>Points</span><input type="range" id="vxn" data-r="vxn" min="0" max="10" step="1"><output></output></label><label class="f"><span>Times</span><input type="range" id="vxm" data-r="vxm" min="2" max="60" step="1"><output></output></label><label class="f"><span>Rings</span><input type="range" id="vxr" data-r="vxr" min="1" max="40" step="1"><output></output></label></div>
+<div id="chips" role="group" aria-label="Layers"></div>
+<label id="vol" class="f"><span>Volume</span><input type="range" id="volr" data-r="master" min="0" max="1" step="0.01"><output></output></label>
+</main>
+<style>
+#side{background:var(--moss);padding:20px 16px 28px;min-height:300px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;background:var(--deep);padding:6px 8px}
+#tabs button{flex:1;min-height:52px;color:var(--fog);font-size:15px;border-radius:14px}
+#tabs button[aria-selected=true]{color:var(--lichen);font-weight:600}
+#panel{max-width:620px;margin:0 auto}.sec[hidden],.st{display:none}
+.col{background:var(--moss)}#left,#far{display:none}
+.adv .sec+.sec{margin-top:38px;padding-top:30px;border-top:1px solid var(--fern)}.adv .sec{scroll-margin-top:60px}
+.adv .seg button{padding:0 4px;font-size:14px}
+.cl{border-bottom:1px solid var(--fern);padding:10px 0 6px}.cl .a,.cl .b{display:flex;align-items:center;gap:8px}.cl i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}.cl b{flex:1;font-weight:500}
+.cl .w{display:flex;background:var(--deep);border-radius:12px;padding:2px}.cl .w button{width:32px;min-height:34px;display:grid;place-content:center;color:var(--fog);border-radius:10px}.cl .w button[aria-pressed=true]{background:var(--reed);color:#fff}.cl .w svg{width:20px;height:14px}
+.cl .t{width:40px;min-height:38px;color:var(--fog);font-size:14px;border-radius:10px}.cl .t:hover{background:var(--fern)}
+.cl .b{gap:16px;color:var(--fog);font-size:14px}.cl .b label{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) 42px;gap:8px;align-items:center}.cl output{text-align:right;color:var(--mist);white-space:nowrap}
+#export{width:min(760px,calc(100vw - 24px))}#xg{display:grid;gap:18px}#pv{width:100%;aspect-ratio:1;border-radius:14px;display:block;background:repeating-conic-gradient(#0f504a 0 25%,#0b4540 0 50%) 0 0/24px 24px}#pv.round{border-radius:50%}
+@media(min-width:680px){#xg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.oct{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.oct button{padding:0 14px;border-radius:22px;background:var(--fern);min-width:44px}
+.keys{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px 4px}
+.keys button{grid-column:span 2;border-radius:10px;height:62px;background:var(--fern);display:grid;place-content:center;justify-items:center;line-height:1.15;font-size:18px}
+.keys .s{height:54px;background:var(--deep)}.keys small{font-size:13px;color:var(--fog)}
+.keys button.on{background:var(--lichen);color:var(--on)}.keys button.on small{color:var(--on)}
+.harm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.harm button{background:var(--deep);border-radius:10px;height:58px;display:grid;place-content:center;justify-items:center;line-height:1.25;font-size:15px}.harm small{font-size:15px;color:var(--fog)}
+.list button{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;min-height:52px;border-bottom:1px solid var(--fern);padding:0 8px}
+.list button:hover{background:var(--hov)}.list i{width:14px;height:14px;border-radius:50%;background:var(--c)}.list b{font-weight:400;font-size:20px}.list .on{background:var(--fern)}
+.lay{border-bottom:1px solid var(--fern);padding:12px 0}.lay .top{display:flex;align-items:center;gap:10px}.lay .top b{flex:1;font-weight:500;font-size:18px;text-align:left}
+.lay .top i{width:14px;height:14px;border-radius:50%;background:var(--c)}.lay .top button{padding:0 12px;color:var(--fog);font-size:15px}
+.f{display:grid;grid-template-columns:82px minmax(0,1fr) 56px;align-items:center;gap:10px;font-size:15px;color:var(--fog)}.f output{text-align:right;color:var(--mist)}
+.bowls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bowls button{border-radius:14px;padding:12px 4px 10px;font-size:15px;color:var(--fog)}.bowls svg{width:78%;display:block;margin:0 auto 6px}
+.bowls button[aria-pressed=true]{background:var(--deep);color:var(--mist)}
+.sw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;justify-content:space-between;min-height:48px}
+.sw::after{content:"";flex:none;width:48px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,var(--fog) 9px,transparent 10px),var(--deep)}
+.sw[aria-checked=true]::after{background:radial-gradient(circle at 34px 14px,#fff 9px,transparent 10px),var(--reed)}
+.gap{margin-top:14px}.lab{display:block;margin:18px 0 6px;font-size:15px;color:var(--fog)}
+.save{display:flex;gap:8px}.save input{flex:1;background:var(--deep);border:0;border-radius:12px;padding:0 14px;height:48px;font-size:16px}.save button,.go{background:var(--lichen);color:var(--on);border-radius:12px;padding:0 18px;font-weight:600}
+#ps{width:100%;background:var(--deep);border:0;border-radius:12px;padding:0 14px;height:48px;font-size:16px}#pgs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}#pgs button{padding:0 12px;min-height:40px;border-radius:20px;background:var(--hov);color:var(--fog);font-size:15px}#pgs button[aria-pressed=true]{background:var(--reed);color:var(--onreed)}.pre.now button:first-child{color:var(--lichen)}
+.pre{display:flex;border-bottom:1px solid var(--fern)}.pre button:first-child{flex:1;text-align:left;padding:10px 4px}.pre button:first-child span{display:block}.pre .del{color:var(--fog);font-size:15px;padding:0 10px}
+dialog{background:var(--moss);color:var(--mist);border:0;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32px));max-height:85dvh;overflow:auto}dialog::backdrop{background:#021a1fcc}
+dialog .go{width:100%;margin-top:22px;min-height:48px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:15px}dd{margin:0;color:var(--fog)}
+#k{display:none}
+@media(min-width:900px){
+html,body{height:100%}#k{display:block}
+#app{height:100dvh;grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:auto minmax(0,1fr);padding:0}
+header{padding:12px 24px 0}#stage{grid-row:2;justify-content:center;overflow:hidden;padding-bottom:22px}
+#vessel{width:min(100%,calc(100dvh - var(--rows,340px)),680px);min-width:240px}#toast{bottom:auto;top:18px}
+#side{grid-column:2;grid-row:1/3;padding:0 24px 28px;overflow-y:auto}
+#tabs{position:sticky;top:0;bottom:auto;background:var(--moss);margin:0 -10px 14px;padding:12px 0 6px}#tabs button{min-height:44px}
+.c3 #tabs,.c4 #tabs{display:none}.c3 #left,.c4 #left,.c4 #far{display:block;grid-row:1/3;overflow-y:auto;padding:20px 20px 28px}
+.c3 #side,.c4 #side{grid-column:3;padding:20px 20px 28px}.c3 header,.c4 header,.c3 #stage,.c4 #stage{grid-column:2}.c4 #far{grid-column:4}
+.c3 #app{grid-template-columns:352px minmax(0,1fr) 372px}.c4 #app{grid-template-columns:352px minmax(0,1fr) 372px 352px}
+}
+</style>
+<aside id="side" class="col"><nav id="tabs" role="tablist"></nav><div id="panel"></div></aside>
+<aside id="far" class="col"></aside>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="set"></dialog><dialog id="export"></dialog><dialog id="sleep"></dialog>
+<style>
+#glow{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none;background:linear-gradient(155deg,#12756a,#185f86 70%,#1c4f7d)}
+#beads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#beads circle{fill:#04252c;stroke:#7fb5a6;stroke-width:.8}#beads .on{fill:#e9f7d2;stroke:none}
+#full{position:absolute;top:0;left:0;width:44px;height:44px;min-height:0;border-radius:50%;background:var(--fern);display:grid;place-content:center}#full:hover{background:var(--reed)}#full svg{width:20px;height:20px}
+#subrow{display:flex;justify-content:center;gap:10px;min-height:22px;font-size:15px}#bw{color:var(--lichen);font-weight:500}#bw:empty{display:none}
+#vx{width:100%;max-width:460px}#vx[hidden],#ses[hidden]{display:none}#vx label{grid-template-columns:54px minmax(0,1fr) 44px}#vx input{height:34px}
+#ses{width:100%;max-width:460px;margin-top:8px;background:var(--moss);border-radius:16px;padding:6px 6px 6px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+#ses p{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--fog)}#sesn{color:var(--mist);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sest{white-space:nowrap}#ses input{height:24px;grid-column:1}#sesr[hidden]{display:none}
+#ses button{grid-column:2;grid-row:1/3;padding:0 14px;border-radius:12px;background:var(--fern);font-size:15px}
+.star{flex:none;width:44px;display:grid;place-content:center;color:var(--fog);opacity:.75}.star svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round}.star[aria-pressed=true]{color:var(--lichen);opacity:1}.star[aria-pressed=true] svg{fill:currentColor}
+.why{color:var(--fog);font-size:15px;margin:8px 0 12px;padding:10px 14px;background:var(--hov);border-radius:12px}.why b{color:var(--mist);font-weight:600}
+.in{width:100%;background:var(--well);border:0;border-radius:12px;padding:0 14px;height:48px;font-size:16px;color:var(--mist);color-scheme:dark}.lab+.in{margin-bottom:2px}
+.pill{background:var(--fern);border-radius:22px;padding:0 16px;font-size:15px}.pill:hover{background:var(--reed)}
+.go.gap,.pill.gap{margin-top:14px}.cht{margin:14px 0}.cht>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--fern)}.cht b{font-size:34px;font-weight:300;line-height:1;color:var(--lichen);text-align:center}.cht strong{font-weight:500}.cht .soft{display:block}
+.big{font-size:19px;margin:10px 0 2px}.big b{font-size:30px;font-weight:400;color:var(--lichen);margin-right:4px}.dayr{display:flex;gap:8px;align-items:center}
+.harm.three{grid-template-columns:repeat(3,minmax(0,1fr))}.ngrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ngrid button{background:var(--well);border-radius:10px;height:60px;display:grid;place-content:center;justify-items:center;line-height:1.2;font-size:19px}.ngrid small{font-size:13px;color:var(--fog)}.ngrid .on{background:var(--lichen);color:var(--on)}.ngrid .on small{color:var(--on)}
+.stp{border-bottom:1px solid var(--fern);padding:12px 0}.stp>div:first-child{display:flex;gap:12px;font-size:15px}.stp b{color:var(--lichen)}.stn{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px;font-size:15px;color:var(--fog)}.stn input{width:64px;height:40px;border:0;border-radius:10px;background:var(--well);text-align:center;font-size:16px}.stn button{padding:0 4px;color:var(--fog)}.stn button:disabled{opacity:.35}
+.adv .st{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;font-size:22px;font-weight:500;min-height:44px;margin:0 0 8px}.st::after{content:"";width:10px;height:10px;border:solid var(--fog);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-6px 6px 0 0;transition:transform .2s}.folded .st::after{transform:rotate(-45deg);margin-top:0}.folded>div{display:none}.adv .folded .st{margin-bottom:0}.adv .sec+.sec{margin-top:26px;padding-top:18px}
+#set h3{margin-top:26px}
+.aim{display:block;font-size:15px;line-height:1.45;color:var(--mist);opacity:.92;margin:3px 0 5px}.pre .soft{font-size:13.500px}.pre button:first-child{padding:12px 4px}.pre{align-items:flex-start}.pre .star,.pre .del{margin-top:4px}
+.ngrid.rdg{grid-template-columns:repeat(6,minmax(0,1fr))}.ngrid.rdg button{height:44px;min-height:0}.rd{display:block;margin-top:12px}.rd dt{font-weight:500;color:var(--lichen);margin-top:12px}.rd dd{color:var(--mist);margin:2px 0 0}
+#sesay{grid-column:1/3;font-style:normal;font-size:15px;line-height:1.35;color:var(--lichen);padding:2px 8px 4px 0}#sesay:empty{display:none}#fsy{display:none}
+.full #fsy{display:block;position:absolute;left:8%;right:8%;bottom:104px;text-align:center;font-size:22px;font-weight:300;color:#f1fbe2;text-shadow:0 1px 14px #02161b,0 0 4px #02161b;pointer-events:none}.full #vessel{touch-action:none}
+/* every menu ends well clear of the bar */
+#app{padding-bottom:0!important}@media(max-width:899px){#side{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
+/* full screen */
+#fsb,#fsg,#fsw{display:none}
+.full #vessel{position:fixed!important;inset:0;width:100vw!important;height:100dvh;max-width:none;aspect-ratio:auto;margin:0;z-index:20;background:radial-gradient(circle at 42% 36%,#0c4d55,#032229 70%);overflow:hidden}
+.full #vessel canvas{inset:auto;left:50%;top:50%;width:var(--fs);height:var(--fs);transform:translate(-50%,-50%);border-radius:0}.full #tap{inset:0;width:100%;height:100%;border-radius:0}
+.full #rim,.full #mal,.full .go2,.full #exp,.full #full,.full #beads{display:none}
+.full #fsg{display:block;position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(155deg,#3fc9ae,#3f9fd0)}
+.full #fsw{display:block;position:absolute;left:0;right:0;top:max(2.4%,env(safe-area-inset-top));text-align:center;font-size:26px;font-weight:300;color:#eafaf0;text-shadow:0 1px 12px #02161b;pointer-events:none}
+.full #fsb{display:flex;position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#04252ce6;border-radius:28px;padding:5px;gap:2px;opacity:0;pointer-events:none;transition:opacity .4s;white-space:nowrap;color:#dcf1e7}.full #fsb.on,.full #fsb:focus-within{opacity:1;pointer-events:auto}#fsb button{padding:0 14px;border-radius:22px;min-width:44px}#fsb button:hover{background:#17635a}#fsb span{display:flex;align-items:center}#fsb b{min-width:58px;text-align:center;font-weight:500}
+@media(max-width:560px){.full #fsb{flex-wrap:wrap;justify-content:center;width:calc(100vw - 24px);max-width:330px;white-space:nowrap}.full #fsy{bottom:150px;font-size:19px}}
+@media(max-width:480px){#fsb b{min-width:50px}#tabs button{font-size:14px}#views{gap:0}#views button{padding:0 6px;font-size:14px}[data-skin=retro] :is(#tabs,#views) button{font-size:12.5px;padding:0 4px;font-weight:400}}
+[data-skin=retro].adv .seg button{font-size:13px;padding:0 3px}[data-skin=material] #ses input[type=range]::-webkit-slider-thumb{height:20px;margin-top:-2px;box-shadow:0 0 0 4px var(--moss)}
+/* rounded, floating panels */
+.float #side{border-radius:28px 28px 0 0}.float #tabs{left:8px;right:8px;bottom:8px;border-radius:24px}.float #app{padding-bottom:82px}
+@media(min-width:900px){
+.float #left,.float #side,.float #far{border-radius:28px;margin:12px;scrollbar-width:thin;scrollbar-color:var(--fern) transparent}.float #left{margin-right:0}.float #side{margin-left:0}.float #far{margin-left:0}.float #app{padding-bottom:0}.float #tabs{border-radius:0}
+#tabs button{font-size:15px}#tabs{overflow-x:auto;scrollbar-width:none}}
+/* labels always get the room they need */
+#tabs button{flex:1 1 auto;padding:0 3px;white-space:nowrap}.seg button{padding:0 5px}
+@media(max-width:480px){#tabs button{font-size:13.5px}}@media(max-width:385px){#tabs button{font-size:12.5px}.seg button{font-size:14px;padding:0 3px}}
+[data-skin=retro] .seg button{font-size:12.5px;padding:0 2px}[data-skin=retro] #tabs button{font-size:12.5px!important}[data-skin=retro] .bowls button{font-size:13px;padding-inline:0}@media(max-width:385px){[data-skin=retro] .seg button,[data-skin=retro] #tabs button{font-size:11.5px!important}}
+.bowls button{padding-inline:2px}.f{grid-template-columns:82px minmax(0,1fr) auto}.f output{min-width:56px;white-space:nowrap}:is(#vol,#tr,#vx) output{min-width:0}
+#hz{flex:none}#chips button.long{font-size:12px}#stage{overflow-x:clip}
+#exp{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-content:center}#exp:hover{background:var(--reed)}#exp svg{width:20px;height:20px}
+/* one family of corners for everything you can press */
+:is(.list,.pre) button{border-radius:12px}
+.float:not([data-skin=retro]) :is(#chips button:not(.x),.keys button,.harm button,.ngrid button){border-radius:18px}
+.float:not([data-skin=retro]) :is(.go,.save button,.save input,#ps,.in,.ngrid.rdg button,#ses button,.stn input){border-radius:24px}
+.float:not([data-skin=retro]) :is(.save input,#ps,.in){padding:0 18px}
+.float:not([data-skin=retro]) :is(.why,.bowls button,#ses,#pv:not(.round)){border-radius:20px}
+.float:not([data-skin=retro]) dialog{border-radius:28px}
+.float:not([data-skin=retro]) :is(.cl .w,.cl .t){border-radius:19px}.float:not([data-skin=retro]) .cl .w button{border-radius:17px}
+.float:not([data-skin=retro]) #tabs button{border-radius:20px}
+.float:not([data-skin=retro]) .list button{border:0;border-radius:26px;padding:0 16px;margin:2px 0}
+.float:not([data-skin=retro]) .pre{border:0;border-radius:22px;background:var(--hov);margin:8px 0;padding:2px 6px 4px 14px}
+.float:not([data-skin=retro]) .pre button{border-radius:18px}
+/* glass */
+[data-skin=glass]{--lake:#052b35;--deep:rgba(1,20,26,.42);--well:rgba(1,20,26,.42);--moss:rgba(176,236,226,.1);--fern:rgba(196,244,234,.16);--reed:rgba(150,236,210,.36);--hov:rgba(196,244,234,.1);--mist:#f1fcf7;--fog:#c6e2da;background:radial-gradient(70vmax 55vmax at 8% 4%,#12665a,transparent 70%),radial-gradient(65vmax 60vmax at 96% 18%,#12507f,transparent 70%),radial-gradient(70vmax 50vmax at 62% 108%,#1c5f4c,transparent 72%),#052b35;background-attachment:fixed}
+[data-skin=glass] :is(.col,dialog,#ses){backdrop-filter:blur(26px) saturate(1.35);-webkit-backdrop-filter:blur(26px) saturate(1.35);border:1px solid rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 20px 50px rgba(0,18,24,.35)}
+[data-skin=glass] dialog{background:rgba(5,48,56,.82)}[data-skin=glass] :is(.go2,#full,#exp,#chips button:not(.x,.sel),.keys button,.harm button,.ngrid button){border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+[data-skin=glass] .go2.on{background:rgba(206,244,170,.92)}[data-skin=glass] #tabs{background:rgba(3,38,46,.8);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+[data-skin=glass] .keys button.on,[data-skin=glass] .ngrid .on{background:rgba(206,244,170,.92)}
+/* material */
+[data-skin=material]{--lake:#0e1513;--moss:#1a211f;--deep:#303735;--well:#303735;--fern:#334b43;--reed:#005141;--onreed:#a0f2d6;--hov:#252b29;--mist:#dee4e0;--fog:#bfc9c3;--lichen:#84d6bb;--on:#00382b;font-family:"Roboto Flex",Roboto,system-ui,sans-serif}
+[data-skin=material] :is(h1,h2,#hz){font-variation-settings:normal}
+[data-skin=material] .go2{border-radius:32%;transition:border-radius .3s,background .3s}[data-skin=material] .go2.on{border-radius:50%}[data-skin=material] .go2:not(.on){background:#334b43;color:#cfe9de}
+[data-skin=material] .seg{background:none;border:1px solid #89938e;padding:0;overflow:hidden}[data-skin=material] .seg button{border-radius:0;border-left:1px solid #89938e}[data-skin=material] .seg button:first-child{border-left:0}[data-skin=material] .seg button[aria-pressed=true]{background:#334b43;color:#cfe9de}
+[data-skin=material] input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px}[data-skin=material] input[type=range]::-webkit-slider-thumb{width:4px;height:38px;border-radius:2px;margin-top:-11px;background:var(--c,var(--lichen));box-shadow:0 0 0 5px var(--moss)}[data-skin=material] #stage input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 5px var(--lake)}
+[data-skin=material] input[type=range]::-moz-range-track{height:16px;border-radius:8px}[data-skin=material] input[type=range]::-moz-range-thumb{width:4px;height:38px;border-radius:2px;background:var(--c,var(--lichen))}
+[data-skin=material] :is(.go,.save button,.pill){border-radius:24px}[data-skin=material] :is(.save input,#ps,.in){border-radius:28px}[data-skin=material] .why{border-radius:16px}[data-skin=material] #tabs button[aria-selected=true]{background:#334b43;border-radius:22px;color:#cfe9de}
+[data-skin=material] dialog{border-radius:28px;background:#232a28}
+/* retro: a fond nod to early-2000s desktops */
+[data-skin=retro]{--lake:#2f63b5;--mist:#fff;--fog:#e2ecff;--moss:#2a55a0;--fern:#3f78d0;--reed:#5a94ea;--hov:#3a6dc0;--lichen:#d8f58a;font-family:Tahoma,Verdana,"DejaVu Sans",sans-serif;background:linear-gradient(#1f4fa3,#3a74c6 62%,#2c7a66 62.2%,#1d5a55);background-attachment:fixed}
+[data-skin=retro] :is(.col,dialog,#toast){--moss:#ece9d8;--deep:#fff;--well:#fff;--fern:#d3cfbd;--reed:#316ac5;--mist:#141414;--fog:#45453f;--lichen:#1d56b8;--on:#fff;--hov:#faf8ec;color:#141414;font-variant-numeric:normal}
+[data-skin=retro] .in,[data-skin=retro] .stn input{color-scheme:light}[data-skin=retro] :is(h1,h2,#hz){font-variation-settings:normal}[data-skin=retro] h1::after{content:".exe"}
+[data-skin=retro].float :is(#left,#side,#far),[data-skin=retro] .col{border-radius:9px 9px 3px 3px;border:3px solid #1a52cf;border-top:0}
+[data-skin=retro] .col::before,[data-skin=retro] dialog::before{content:"Tarn controls";display:block;position:sticky;top:-20px;z-index:4;margin:-20px -20px 16px;padding:7px 12px;color:#fff;font-weight:700;font-size:15px;text-shadow:1px 1px 1px #0a2a7a;background:linear-gradient(#4d90f5,#1a56d8 12%,#1c5fe4 55%,#1a49c0)}
+[data-skin=retro] #side::before{margin:-20px -16px 16px}[data-skin=retro] dialog{border:3px solid #1a52cf;border-radius:9px 9px 3px 3px}[data-skin=retro] dialog::before{content:"Tarn";margin:-22px -22px 16px;top:-22px}
+[data-skin=retro] .col :is(.go,.pill,.save button,.keys button,.harm button,.ngrid button,.oct button,#pgs button),[data-skin=retro] dialog :is(.go,.pill){background:linear-gradient(#fff,#ece9dc 85%,#d6d0c0);color:#141414;border:1px solid #1d4274;border-radius:4px;font-weight:400}[data-skin=retro] .col .keys .s{background:linear-gradient(#e2dfd0,#cbc6b3)}
+[data-skin=retro] .col :is(.keys .on,.ngrid .on,#pgs [aria-pressed=true]){background:linear-gradient(#6f9fe8,#316ac5);color:#fff}[data-skin=retro] .col :is(.keys .on,.ngrid .on) small{color:#fff}
+[data-skin=retro] .seg{border-radius:4px;border:1px solid #7f9db9;padding:1px}[data-skin=retro] .seg button{border-radius:3px}[data-skin=retro] :is(.in,#ps,.save input,.stn input){border:1px solid #7f9db9;border-radius:2px}
+[data-skin=retro] input[type=range]::-webkit-slider-runnable-track{height:5px;border:1px solid #8f8f86;background:linear-gradient(90deg,var(--c,var(--lichen)) var(--p),#fff var(--p))}[data-skin=retro] input[type=range]::-webkit-slider-thumb{width:12px;height:22px;border-radius:2px 2px 5px 5px;margin-top:-10px;background:linear-gradient(90deg,#fdfdf8,#dcd8c8);border:1px solid #5c7a56;border-bottom:3px solid #49a535}
+[data-skin=retro] #play{border-radius:14px;background:linear-gradient(#7ccb62,#3c9a2c 45%,#2f8422);color:#fff;border:1px solid #1d5c14;font-weight:700;font-style:italic;text-shadow:1px 1px 1px #1d5c14}[data-skin=retro] #sing{border-radius:14px;background:linear-gradient(#6fa6f2,#2a66cf 45%,#2257b8);border:1px solid #143c86}[data-skin=retro] .go2.on{box-shadow:inset 0 2px 6px #0008;color:#fff!important}
+[data-skin=retro] #tabs{background:linear-gradient(#4d90f5,#1f5ad6 10%,#1c4fc0);border-radius:0;left:0;right:0;bottom:0}[data-skin=retro] #tabs button{color:#fff;border-radius:3px}[data-skin=retro] #tabs [aria-selected=true]{background:#12398f;color:#fff}
+[data-skin=retro] #toast{background:#ffffe1;color:#141414;border:1px solid #141414;border-radius:8px}[data-skin=retro] #glow{background:linear-gradient(#6fb0ff,#9fd7e8)}
+@media(min-width:900px){[data-skin=retro]:not(.c3):not(.c4) #side::before{margin:0 -24px 8px;top:0;position:static}[data-skin=retro]:not(.c3):not(.c4) #tabs{background:#ece9d8;margin:0 -24px 14px;padding:8px 8px 4px;border-bottom:1px solid #919b9c}[data-skin=retro]:not(.c3):not(.c4) #tabs button{color:#141414;background:#f6f4ea;border:1px solid #919b9c;border-bottom:0;border-radius:3px 3px 0 0;margin-right:2px}[data-skin=retro]:not(.c3):not(.c4) #tabs [aria-selected=true]{background:#fff;border-top:3px solid #e68b2c;color:#141414}
+[data-skin=retro].c3 #side::before,[data-skin=retro].c4 #side::before{margin:-20px -20px 16px}}
+</style>
+<script>
+{
+const $=q=>document.querySelector(q),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),TAU=Math.PI*2,lg=Math.log2;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const PYTH=[1,2187/2048,9/8,32/27,81/64,4/3,729/512,3/2,128/81,27/16,16/9,243/128];
+const COL=['#c3e3a1','#6fd6bb','#62bfe0','#93b0f0','#e6e6b4','#3fb58f','#cdb8ee','#9fd9f2','#8fcf86','#f0cfa3','#5d9bd6'],MAX=11;
+const SOLF=[[174,''],[285,''],[396,'Ut'],[417,'Re'],[528,'Mi'],[639,'Fa'],[741,'Sol'],[852,'La'],[963,'Si']];
+const PLAN=[[126.22,'Sun','#e2c654'],[141.27,'Mercury','#a9b8be'],[221.23,'Venus','#e0b48a'],[194.18,'Earth, day','#5fb5a8'],[136.1,'Earth, year (Om)','#62bfe0'],[210.42,'Moon','#dfe7e2'],[144.72,'Mars','#c8624a'],[183.58,'Jupiter','#cfa06a'],[147.85,'Saturn','#d8c894'],[207.36,'Uranus','#8fd6d6'],[211.44,'Neptune','#5b82d6'],[172.06,'Platonic year','#a884d6']];
+const ORG=[[110,'Stomach'],[117.3,'Pancreas'],[164.3,'Gall bladder'],[176,'Colon'],[220,'Lungs'],[281.6,'Intestines'],[295.8,'Fat cells'],[315.8,'Brain'],[317.83,'Liver'],[319.88,'Kidneys'],[321.9,'Blood'],[324,'Muscles'],[352,'Bladder'],[418.3,'Bones'],[492.8,'Adrenals and thyroid']];
+const CHAK=[[0,'Root','Muladhara','#c8524a'],[2,'Sacral','Svadhisthana','#dd8a45'],[4,'Solar plexus','Manipura','#e2c654'],[5,'Heart','Anahata','#5fb573'],[7,'Throat','Vishuddha','#57a9d8'],[9,'Third eye','Ajna','#6a72c9'],[11,'Crown','Sahasrara','#a884d6']];
+// ratio, level, ring time in seconds at 256 Hz; split = beating between the paired modes
+const HARM=[['Fourth','4:3',4/3],['Fifth','3:2',1.5],['Golden','φ',(1+Math.sqrt(5))/2],['Octave','2:1',2]];
+const MATS={
+ bronze:{n:'Bronze',c:'#a9783f',split:.0016,p:[[1,1,16],[2.71,.55,10],[5.12,.3,6],[8.1,.14,3.4],[11.6,.07,2]]},
+ brass:{n:'Brass',c:'#cfa748',split:.001,p:[[1,.85,11],[2.76,.65,8],[5.4,.45,5],[8.93,.28,3],[13.3,.15,1.6]]},
+ copper:{n:'Copper',c:'#b9684a',split:.0013,p:[[1,1,7],[2.65,.42,4],[4.95,.2,2.2],[7.8,.08,1.1]]},
+ steel:{n:'Steel',c:'#9fb3ba',split:.0007,p:[[1,.9,13],[2,.35,9],[3.01,.3,7],[5.43,.25,4.5],[8.9,.18,2.6]]},
+ crystal:{n:'Crystal',c:'#d5f0f0',split:.0005,p:[[1,1,22],[2.83,.07,9],[5.4,.025,4]]},
+ glass:{n:'Glass',c:'#79c9cd',split:.0009,p:[[1,1,6],[2.32,.4,3.6],[4.25,.24,2.2],[6.63,.14,1.3],[9.38,.07,.8]]},
+ porcelain:{n:'Porcelain',c:'#eceee4',split:.0012,p:[[1,1,1.9],[2.4,.5,1.2],[4.5,.3,.7],[7.1,.18,.4]]},
+ wood:{n:'Wood',c:'#8e5f3c',split:0,p:[[1,1,.8],[3.93,.3,.28],[9.1,.12,.12]]}};
+const SPACES={off:['None',0],room:['Chamber',1.4],temple:['Temple',3.4],cave:['Cave',5.5],cath:['Cathedral',8.5]};
+const VIEWS={water:'Water',sand:'Sand',orbit:'Orbit',knot:'Knot',seeds:'Seeds',wave:'Wave',vortex:'Vortex'};
+const TABS={tones:'Tones',layers:'Layers',bowls:'Bowls',space:'Space',numbers:'Numbers',saved:'Presets'};
+const lay=(note,vol,o={})=>({note,hz:0,wave:'sine',vol,bal:0,on:true,...o});
+const base={layers:[lay([9,4],.5),lay([9,3],.7),lay([4,4],.45)],sel:0,view:'water',noise:{white:0,pink:0,brown:0},beat:{mode:'off',hz:6},space:{kind:'temple',mix:.35},bowl:{mat:'bronze',mallet:'felt',shift:0,every:0,vol:.7,slev:.7,spd:.25,mov:.35}};
+const hz=(...a)=>a.map(([h,v,beat])=>lay(null,v,beat==null?{hz:h}:{hz:h,beat})),nz=(white,pink,brown)=>({white,pink,brown}),bin=h=>({mode:'binaural',hz:h}),sp=(kind,mix)=>({kind,mix}),bw=o=>({...base.bowl,...o});
+const BUILTIN={
+'Sleep':[
+ ['Deep night','174 and 528 Hz, 2 Hz beat, brown noise',{layers:hz([174,.7],[528,.25]),beat:bin(2),noise:nz(0,0,.4),space:sp('cave',.35)}],
+ ['Slow tide','108 Hz with a 2 Hz beat, brown noise',{layers:hz([108,.8]),beat:bin(2),noise:nz(0,0,.45),space:sp('cave',.3)}],
+ ['Low blanket','285 and 396 Hz, very soft, cave reverb',{layers:hz([285,.5],[396,.35]),noise:nz(0,0,.25),space:sp('cave',.5)}],
+ ['Letting go','396 and 639 Hz, for the last hour of the day',{layers:hz([396,.5],[639,.28]),space:sp('cath',.5)}],
+ ['Night lake','Low C and G, 2 Hz beat, brown noise',{layers:[lay([0,3],.7),lay([7,3],.4)],noise:nz(0,0,.4),beat:bin(2),space:sp('cave',.4)}]],
+'Meditate':[
+ ['Focus 10','The Gateway tape layers as listeners measured them: 100, 200, 250 and 300 Hz, beating at 1.5 and 4 Hz',{layers:hz([100,.8,1.5],[200,.55,4],[250,.45,4],[300,.4,4]),beat:bin(4),noise:nz(0,.2,0),space:sp('off',.2)}],
+ ['Schumann cycle','125.2 and 109.62 Hz beating at 7.83 Hz in opposite directions, pink noise. From the SBaGen mailing list',{layers:hz([125.2,.65,7.83],[109.62,.65,-7.83]),beat:bin(7.83),noise:nz(0,.45,0),space:sp('off',.2)}],
+ ['Theta six','150 Hz with a 6 Hz beat, pink noise. The classic SBaGen example',{layers:hz([150,.7]),beat:bin(6),noise:nz(0,.35,0),space:sp('off',.2)}],
+ ['Frequency sandwich','432 under 528 Hz, with a 3 Hz beat',{layers:hz([432,.6],[528,.35]),beat:bin(3),space:sp('temple',.35)}],
+ ['Oracle room','70 and 114 Hz, the resonances measured in Malta\'s Hypogeum, in a cave',{layers:hz([70,.95],[114,.75]),space:sp('cave',.7)}],
+ ['Temple 111','111 Hz and its octave, long reverb',{layers:hz([111,.85],[222,.3]),space:sp('cath',.6)}]],
+'Wake and focus':[
+ ['First light','417 and 528 Hz, bright chamber',{layers:hz([417,.45],[528,.45]),space:sp('room',.3)}],
+ ['Clear morning','Middle C with a 10 Hz beat, pink noise',{layers:[lay([0,4],.6)],noise:nz(0,.2,0),beat:bin(10),space:sp('room',.2)}],
+ ['Desk','741 and 852 Hz, kept low under pink noise',{layers:hz([741,.28],[852,.22]),noise:nz(0,.4,0),space:sp('room',.2)}],
+ ['Gamma forty','128 Hz with a 40 Hz beat',{layers:hz([128,.75]),beat:bin(40),noise:nz(0,.2,0),space:sp('off',.2)}]],
+'Bowls and forks':[
+ ['Om bowl','A bronze bowl singing at 136.10 Hz, the Earth year',{layers:hz([136.1,.6]),bowl:bw({spd:.2}),space:sp('temple',.45),start:'sing'}],
+ ['Crystal 432','A crystal bowl singing at 432 Hz',{layers:[lay([9,4],.5)],bowl:bw({mat:'crystal',spd:.12,mov:.25}),space:sp('cath',.45),start:'sing'}],
+ ['Theta bowl','Bronze at 216 Hz, circled fast enough to beat at 6 Hz',{layers:[lay([9,3],.6)],bowl:bw({spd:1.5,mov:.2}),space:sp('temple',.35),start:'sing'}],
+ ['Body tuners','C 256 and G 384, a perfect fifth, with a steel strike every 15 s',{layers:hz([256,.45],[384,.4]),bowl:bw({mat:'steel',every:15}),space:sp('room',.3)}],
+ ['Low fork','128 Hz with steel strikes every 30 s',{layers:hz([128,.8]),bowl:bw({mat:'steel',every:30}),space:sp('room',.25)}],
+ ['Glass garden','Glass strikes every 8 s over a soft D and A',{layers:[lay([2,4],.3),lay([9,4],.25)],bowl:bw({mat:'glass',shift:1,every:8}),space:sp('cath',.55)}]],
+'Chords':[
+ ['Open water','216, 324 and 432 Hz, in the ratio 2:3:4',{}],
+ ['Earth and Moon','136.10 and 210.42 Hz, with Earth\'s day at 194.18 Hz',{layers:hz([136.1,.7],[194.18,.35],[210.42,.4]),space:sp('cath',.5)}],
+ ['Golden stair','Four tones, each φ above the last, from 108 Hz',{layers:hz([108,.8],[174.748,.5],[282.748,.35],[457.495,.25]),space:sp('temple',.45)}],
+ ['Solfeggio six','396, 417, 528, 639, 741 and 852 Hz together',{layers:hz([396,.45],[417,.3],[528,.4],[639,.3],[741,.22],[852,.18]),space:sp('cath',.5)}]]};
+const num=h=>String(+h.toFixed(2)),sums=p=>{const b=[...new Set(p.layers.filter(l=>l.beat!=null).map(l=>num(Math.abs(l.beat))))],n=Object.entries(p.noise).filter(e=>e[1]>0).map(e=>e[0]+' noise');
+ return [p.layers.map(l=>num(l.hz)).join(', ')+' Hz',p.start==='sing'?'singing '+MATS[p.bowl.mat].n.toLowerCase():'',p.beat.mode==='binaural'&&p.start!=='sing'?`beating at ${b.length?b.join(', '):num(p.beat.hz)} Hz`:p.beat.mode==='pulse'&&p.start!=='sing'?(p.beat.hz<.5?`swelling every ${num(1/p.beat.hz)} s`:`pulsing at ${num(p.beat.hz)} Hz`):'',...n].filter(Boolean).join(', ')};
+/* Recipes, one per line: name | note | tones and settings.
+   200+4 is 200 Hz beating at 4 Hz, /50 sets a level, @-1 pans left. p b w are noise, B one shared beat, P a slow swell,
+   then a space, a bowl, sing with circles per second, e seconds between strikes, x octave shift */
+const RECIPES=`
+#Sleep
+Brain delta|From the SBaGen library|150 B2 p.35 off
+Body asleep|Posted as a calming mix by Jim Peters|100+1.5/70 200+6/50 p.35 off
+Softer calm|The same idea, lower|100+1.5/70 150+6/60 p.35 off
+Catnapper|Measured from a nap tape|50.25+0.5/80 100+1.5/75 p.25 off
+Om drift|Earth's year tone with a slow beat|136.1 B4 b.3 cave.35
+Purring cat|Jim Peters woke at night to write this one down|112.85+0.2/80 225.7+3.78/40 564.26+38.84/16 off
+First delta|From an all-night sequence|200+3.21/65 250/25 b.25 cave.3
+Second delta|From the same night|170+2.67/65 230/25 b.25 cave.3
+Deepest delta|From the same night|180+1.23/65 270/22 b.3 cave.3
+Blue middle|Rusty Wickell's night cycle|160+2.5/70 320+5/40 640+10/20 p.3 off
+Blue low|Rusty Wickell's night cycle|142.11+2.22/70 284.21+4.44/40 568.43+8.88/20 p.3 off
+Blue high|Rusty Wickell's night cycle|177.35+2.77/70 354.7+5.54/40 709.4+11.08/20 p.3 off
+Lost storm|Kevin Hardin's pair, almost in unison|403.732+1.56/45 403.725+4.137/30 cave.4
+Sinking feeling|The last step of a falling-asleep tape|200 B1.5 b.35 cave.3
+Heavy limbs|The two lowest solfeggio tones|174 285 b.3 cave.4
+Harbour|Solfeggio low tone, one slow beat|174 B3 b.35 cave.3
+Brown blanket|Mostly noise, a low tone far beneath|108/45 b.7 off
+Long exhale|Swells six times a minute, the pace of slow breathing|108 162 P.1 b.2 cave.4
+#Meditate
+Om theta|A common 25-minute practice on Earth's year tone|136.1 B6 temple.25
+Open sitting|For open awareness|200 B6 off
+Mantra|Near the pace of a spoken mantra|200 B7.5 temple.2
+Yoga nidra|For body scans and lying down|150 B4 b.15 off
+Midline theta|The pairing used in a 2017 EEG study|250 B6 off
+Six breaths|Swells every ten seconds. Breathe in as it rises|128 256 P.1 temple.4
+Slow sea|Swells every ten seconds over soft noise|108 216 324/20 P.1 p.35 cave.4
+Shaman's road|Two tones and 4.5 Hz, as on a shamanic journey recording|136.1 172.06 B4.5 cave.35
+Moon gate|The Moon's tone for the edge of sleep|210.42 B4 cave.35
+Moon below|The same, deeper|210.42 B3 cave.45
+Awakened mind|Crawford Hart's four bands at once|100+2/70 350+6/35 500+9/28 750+14/12 p.3 off
+Inspiration|Crawford Hart's harmonised alpha|100+1.5/70 200+8/50 400+8/30 p.35 off
+Tempus fugit|Christopher Maler's, known for strange dreams|120+5/75 310+8.5/40 500+12/24 off
+Zeljko's tone|A beat Zeljko Dakic found interesting|200 B5.485 off
+Two anchors|Jim Peters' two steady points|100+0.92/75 200+4.2/45 off
+Theta on delta|Mostly theta, with a little delta|100+5/75 200+2.1/35 p.35 off
+Night bridge|Very slow below, theta above|100+0.45/75 200+4.2/40 off
+Schumann fifth|A perfect fifth drone with Earth's pulse|128 192 B7.83 p.2 temple.25
+Earth hum|Earth's pulse on a low tone|106.9 B7.83 p.25 off
+Planets of Ghostlab|All nine high planet tones, sharing Earth's pulse|272.2+7.83/40 289.4+7.83/36 295.7+7.83/36 332+7.83/32 367.5+7.83/30 414.7+7.83/26 421.3+7.83/26 422+7.83/26 442+7.83/24 cath.4
+Low four|A slightly different low tone in each ear|54 B4 off
+Alpha settle|Ease in before going deeper|136.1 B10 temple.25
+Temple bell|140 Hz with a soft bronze strike every 30 s|140+4.4/60 B4.4 bronze e30 temple.4
+Humming bee|A warm hum at voice pitch|128^/55 256/25 temple.45
+One pure tone|Nothing else|432 off
+One low tone|Two octaves below 432|108 off
+#Deep states
+Focus 3|Measured from the tapes|59+1.2/80 110+1.3/65 288+3.7/38 p.2 off
+Focus 12|All seven measured layers|100+1.5/75 200+4/50 250+4/42 300+4/38 400+10/30 500+10.1/25 600+4.8/20 p.2 off
+Focus 15|All seven measured layers|100+1.5/75 200+4/50 250+4/42 300+4/36 500+7.05/25 630+7.1/20 750+7/17 p.2 off
+Focus 21|Theta below, beta above|200+4/55 250+4/45 300+4/38 600+16.2/20 750+15.9/17 900+16.2/14 p.2 off
+Focus 23|Measured from the tapes|400+3.9/36 503+4/30 600+4/25 750+3.9/20 900+4/16 p.2 off
+Focus 24|As Focus 23, with two deep drones|50+0.75/85 200+1.5/50 400+3.9/34 503+4/28 600+4/24 750+4/19 900+4/15 p.2 off
+Focus 26|Measured from the tapes|400+3.9/36 503+4.2/30 600+4/25 750+4/20 900+4/16 p.2 off
+Focus 27|Measured from the tapes|50+0.8/85 400+4/34 503+4.2/28 600+4/24 750+4/19 900+4/15 p.2 off
+Tape intro|The slow drone that opens a side|50.25-0.5/80 100-1.5/75 p.25 off
+Homing|The waking signal that closes a session|475+16/34 599.5+17/22 off
+Recharge|Three tones from the energy tape|102+4/75 412-4/30 502-4/25 off
+Wave two|Three tones, all at 4 Hz|100+4/75 300+4/40 500+4/25 off
+Wave seven|Very low, very slow|51.375+0.75/85 99.875+2.25/75 off
+Out of body|Crawford Hart's collected set|88.2+6.3/75 176.4+7/50 441+22/24 529.2+63/18 705.6+70/13 882+40/10 p.35 off
+Body asleep, brain awake|Jim Peters' take on Focus 10|100+1.5/70 200-4/55 400+8/14 p.35 off
+#Body
+Whole body 40|Olav Skille's vibroacoustic tone, swelling every 6.8 s. For a subwoofer, big headphones or a sound mat|40/95 80/35 P.147 off
+Lower back 52|Skille's tone for the lower back, same slow swell|52/95 104/35 P.147 off
+Chest 50|From the same clinic list|50/95 100/35 P.147 off
+Between the shoulders 60|From the same clinic list|60/95 120/35 P.147 off
+Neck and shoulders 68|Skille's tone for neck and shoulders|68/90 136/30 P.147 off
+Head 86|Skille's tone for the head|86/85 172/25 P.147 off
+Full body scan|Four of Skille's tones together, low to high|40/90 52/80 68/65 86/50 P.147 off
+Digestion|Stomach, pancreas, gall bladder, colon, intestines, from Barbara Hero's list|110/60 117.3/45 164.3/40 176/38 281.6/22 temple.35
+Liver and kidneys|So close together that they beat by themselves, twice a second|317.83/45 319.88/45 temple.35
+Blood and lungs|Barbara Hero's tones|220/50 321.9/35 temple.35
+Bones and muscles|Barbara Hero's tones|324/42 418.3/30 temple.3
+Clear head|The brain tone with an alpha beat|315.8 B10 room.2
+Adrenal rest|The adrenal tone with its lower octave, very soft|246.4/45 492.8/14 P.1 cave.45
+Whole body chord|Stomach, colon, lungs, muscles, bones|110/60 176/40 220/35 324/25 418.3/18 cath.45
+Sonic slider|The 12th multiple of 7.83 Hz|93.96 off
+Schumann forks|One fork to each ear, 7.83 Hz apart|54.81/85@-1 62.64/80@1 off
+Fibonacci forks|Neighbours in the Fibonacci sequence|89 144 off
+Three low forks|For bone and joint work|32/95 64/80 128/55 off
+Cat purr|The strong tones of a purr, rising and falling|25/90 50/90 100/60 150/30 P.4 b.2 off
+Soft landing|Crawford Hart posted it as Ultimate Aspirin|100+2.5/70 200+4/45 400+38/18 p.35 off
+Runner's high|Crawford Hart's box of fast beats|111-38/70 187+38/50 p.35 off
+Running high|Crawford Hart again, three beats together|110+7.83/70 250+20.215/40 400+38/22 p.35 off
+Om in the body|Earth's year across three octaves|68.05/85 136.1/60 272.2/25 temple.35
+DNA quartet|The four nucleotide forks, shimmering|537.8/30 543.4/30 545.6/30 550/30 temple.4
+Comfort|The three lowest solfeggio tones|174/65 285/40 396/24 cave.35
+#Blood and DNA
+Blood renewal|Barbara Hero's blood tone and its lower octave, with 528 above|160.95/60 321.9/42 528/22 temple.4
+Clear stream|Blood, liver and kidneys, so close that they ripple slowly|160.95/50 317.83/36 319.88/36 321.9/36 temple.4
+Cleansing organs|Liver, kidneys, gall bladder, colon, intestines, bladder and lungs together|164.3/42 176/40 220/36 281.6/28 317.83/26 319.88/26 352/20 cath.4
+Blood and marrow|Blood with the bone tone, since marrow is where blood is made|160.95/55 321.9/40 418.3/28 temple.4
+Circulation|Blood with Hero's circulation tone, rising and falling slowly|160.95/60 321.9/42 586/18 P.147 temple.35
+Blood and breath|Blood and lungs, swelling at six breaths a minute|110/60 220/44 321.9/34 P.1 temple.45
+Copper blood bowl|A copper bowl singing the blood tone|321.9 copper sing.25 temple.45
+Original blueprint|The four DNA base tones over their shared centre, one and two octaves down|136.05/55 272.1/38 537.8/22 543.4/22 545.6/22 550/22 cath.45
+Double helix|Each base faces its partner: adenine and guanine left, thymine and cytosine right|272.1/30 545.6/30@-1 543.4/30@1 550/24@-1 537.8/24@1 temple.35
+Adenine and thymine|One base to each ear, 2.2 Hz apart|545.6/38@-1 543.4/38@1 off
+Guanine and cytosine|One base to each ear, 12.2 Hz apart|550/38@-1 537.8/38@1 off
+Return to source|528 Hz resting on its lower octaves|132/62 264/42 528/28 cath.45
+Solfeggio cleanse|417, 528 and 741, the tones most often used for clearing|417/36 528/30 741/15 temple.4
+Blood and DNA|The blood tone beneath the four bases|160.95/58 321.9/38 537.8/18 543.4/18 545.6/18 550/18 cath.45
+Renewal sleep|The blood tone far down, a 2 Hz beat, a trace of 528|80.475/80 160.95/55 528/12 B2 b.35 cave.35
+#Chakras
+Root bowl|The Earth day tone, sung in copper|194.18 copper sing.2 temple.4
+Sacral bowl|The Moon's tone, sung in brass|210.42 brass sing.2 temple.4
+Solar plexus bowl|The Sun's tone, sung in brass|126.22 brass sing.2 temple.4
+Heart bowl|The Earth year tone, sung in bronze|136.1 bronze sing.2 temple.4
+Throat bowl|Mercury's tone, sung in steel|141.27 steel sing.2 temple.4
+Third eye bowl|Venus's tone, sung in glass|221.23 glass sing.2 temple.4
+Crown bowl|The Platonic year, sung in crystal|172.06 crystal sing.2 cath.45
+Root and brow|Jim Peters' beats for the 1st and 6th|100+1.5/75 250+3.3/42 600+6.6/20 off
+Sacral and throat|His beats for the 2nd and 5th|100+0.92/75 300+3.65/38 500+5.6/24 off
+Plexus and heart|His beats for the 3rd and 4th|100+1.5/75 250+4.2/42 600+4.9/20 off
+Root, heart, crown|His beats for the 1st, 4th and 7th|100+0.92/75 200+3.3/45 300+4.9/36 500+7.5/24 off
+Lower three|C, D and E of the 432 scale, an octave down|128/65 144/50 162/45 temple.35
+Upper four|F, G, A and B of the 432 scale|341.333/36 384/30 432/30 486/20 temple.35
+All seven centres|C to B of the 432 scale, sounding together|256/42 288/34 324/32 341.333/24 384/26 432/24 486/16 cath.45
+Seven centres, Cousto|The planetary chakra tones together|126.22/50 136.1/46 141.27/42 172.06/40 194.18/38 210.42/34 221.23/32 cath.45
+Open heart|Two middle solfeggio tones|528 639 temple.4
+#Planets
+Sun|With its octave|126.22 252.44/25 temple.4
+Moon|With its octave|210.42 420.84/18 cath.45
+Mercury|With its octave|141.27 282.54/25 temple.4
+Venus|With its octave|221.23 442.46/18 cath.4
+Mars|With its octave|144.72 289.44/25 temple.35
+Jupiter|With its octave|183.58 367.16/22 cath.45
+Saturn|With its octave|147.85 295.7/25 cave.5
+Sun and Moon|Two lights|126.22 210.42 cath.45
+Venus and Mars|A near fifth|144.72 221.23 temple.4
+Inner planets|Mercury, Venus, Earth's day, Mars|141.27 144.72 194.18 221.23 cath.45
+Outer planets|Saturn, Jupiter, Uranus, Neptune|147.85 183.58 207.36 211.44 cath.55
+All the planets|Every Cousto tone at once, Sun and Moon included|126.22/50 136.1/46 141.27/40 144.72/38 147.85/38 172.06/36 183.58/34 194.18/34 207.36/30 211.44/30 221.23/30 cath.55
+Full Moon bowl|A crystal bowl singing the Moon|210.42 crystal sing.15 cath.5
+Platonic year|The slowest cycle of them all|172.06 86.03/75 cath.55
+#Wake and focus
+Alpha ten|From the SBaGen library|300 B10 p.35 off
+Beta sixteen|From the SBaGen library|300 B16 p.35 off
+Sonic caffeine|The opening step of Crawford Hart's study session|250 B18 p.4 off
+Sonic caffeine, strong|A later step|250 B30 p.4 off
+Instant Einstein|Crawford Hart's gamma box|360-40/38 440+40/32 p.35 off
+Concentration|Measured from a focus tape|120/35 200+4/55 250+16/48 650+24/8 700+36/7 p.2 off
+Schumann 14|The second Schumann tone, boxed|112-14/65 126+14/60 p.35 off
+Schumann 20|The third|120-20/65 160+20/55 p.35 off
+Schumann 26|The fourth|156-26/58 208+26/45 p.35 off
+Schumann 33|The fifth|198-33/50 264+33/40 p.35 off
+Earth gamma|Five times 7.83|100 B39.15 p.3 off
+Waking up|The wake-up pair from the Monroe patent|408 B16 room.2
+Clear sight|The three highest solfeggio tones, kept quiet|741/24 852/18 963/14 room.3
+Three six nine|After Tesla's numbers|333/38 639/22 999/12 room.3
+#Bowls and forks
+Quiet altar|Bronze every 15 s over almost nothing|216/18 bronze e15 cath.6
+Porcelain rain|Small dry strikes every 8 s|324/14 porcelain e8 x1 b.2 cath.5
+Wooden temple|A wood block every 8 s in a cave|162/30 wood e8 cave.6
+Brass and noise|Brass every 30 s over soft pink noise|144/30 brass e30 p.3 temple.5
+Slow bronze|One circle every 10 seconds, barely moving|108 bronze sing.1 cath.45
+Glass rim|Like a wine glass|432 glass sing.5 temple.45
+Two-hertz bowl|Beating twice a second|162 steel sing.5 temple.35
+Alpha bowl|Circled fast enough for an alpha beat|216 bronze sing2 temple.3
+Evening forks|C with F, G and A, as in Beaulieu's evening protocol|256/42 341.333/26 384/24 426.667/22 e30 steel temple.35
+Fibonacci chord|1, 3:2, 8:5 and 21:13 above middle C|256/42 384/28 409.6/22 413.538/20 temple.4
+#Chords
+Four angels|Repeating numbers, low to high|111/70 222/42 333/28 444/20 cath.5
+Angel forks|Three very high forks, kept very quiet|4096/16 4160/13 4225/11 cath.6
+Love and wonder|Open, warm and bright|396/38 528/30 741/16 temple.4
+Harmonic ladder|The first six overtones of 108 Hz|108/70 216/42 324/30 432/24 540/17 648/13 temple.35
+Eleven harmonics|The ladder carried up to its eleventh step, like one great voice|108/65 216/42 324/32 432/26 540/21 648/17 756/14 864/12 972/10 1080/9 1188/8 cath.4
+Nine solfeggio|All nine tones, softly|174/55 285/40 396/34 417/26 528/28 639/20 741/14 852/11 963/9 cath.5
+Five of 432|Fifths stacked on a low F|85.333/80 128/60 192/42 288/30 432/22 cath.45
+Om fifth|Earth's year with a perfect fifth above|136.1/65 204.15/38 272.2/22 temple.4
+Phi pair|A golden ratio apart|266.991/45 432/28 temple.4
+Three, six, nine|The number tones of 3, 6 and 9, an octave-and-fifth family|144/60 288/40 432/28 temple.4
+The doubling path|Tones for 1, 2, 4, 8, 7 and 5, the vortex loop|48/90 96/60 192/40 240/30 336/22 384/18 temple.35
+One through nine|The first nine number tones together|48/85 96/60 144/44 192/34 240/28 288/24 336/19 384/16 432/15 cath.4
+Master numbers|11, 22 and 33: 528 Hz and its first two harmonics|528/34 1056/14 1584/8 cath.5
+Solfeggio roots|174, 285 and 396 with their octaves|174/60 285/34 348/24 396/24 570/13 792/8 cath.45
+`;
+const autoV=h=>h<70?.9:h<130?.75:h<200?.62:h<300?.48:h<450?.4:h<700?.3:h<1000?.2:.15;
+function cook(src){const p={layers:[],noise:nz(0,0,0),beat:{mode:'off',hz:6},space:sp('temple',.35),bowl:bw({})};
+ for(const t of src.trim().split(/\s+/)){let m;
+  if(m=t.match(/^(\d+\.?\d*)(\^?)([+-]\d+\.?\d*)?(?:\/(\d+))?(?:@(-?\d))?$/)){const h=+m[1],o={hz:h,wave:m[2]?'triangle':'sine',bal:+(m[5]||0)};if(m[3]){o.beat=+m[3];p.beat.mode='binaural'}p.layers.push(lay(null,m[4]?m[4]/100:autoV(h),o))}
+  else if(m=t.match(/^([pbw])(\.\d+)$/))p.noise[{p:'pink',b:'brown',w:'white'}[m[1]]]=+m[2];
+  else if(m=t.match(/^([BP])(\d*\.?\d+)$/))p.beat={mode:m[1]==='B'?'binaural':'pulse',hz:+m[2]};
+  else if(m=t.match(/^e(\d+)$/))p.bowl.every=+m[1];else if(m=t.match(/^x(-?\d)$/))p.bowl.shift=+m[1];
+  else if(m=t.match(/^sing(\d*\.?\d+)$/)){p.start='sing';p.bowl.spd=+m[1]}
+  else if(m=t.match(/^(off|room|temple|cave|cath)(\.\d+)?$/))p.space=sp(m[1],+(m[2]||.2));
+  else if(t==='ding')p.ding=1;else if(MATS[t])p.bowl.mat=t;else console.error('recipe',t)}
+ const b=p.layers.find(l=>l.beat!=null);if(b)p.beat.hz=Math.abs(b.beat);return p}
+{let g;for(const line of RECIPES.trim().split('\n')){if(line[0]==='#'){g=line.slice(1);BUILTIN[g]??=[];continue}const [n,note,src]=line.split('|'),p=cook(src);BUILTIN[g].push([n,`${sums(p)}. ${note}`,p])}}
+/* Focus 10 sits with its neighbours, and the groups get a useful order */
+{const m=BUILTIN.Meditate,i=m.findIndex(p=>p[0]==='Focus 10');BUILTIN['Deep states'].splice(1,0,...m.splice(i,1))}
+const PG=['Meditate','Body','Blood and DNA','Sleep','Deep states','Chakras','Planets','Bowls and forks','Chords','Wake and focus'],BUILT=PG.flatMap(g=>BUILTIN[g]);
+const GOF=new Map(PG.flatMap(g=>BUILTIN[g].map(p=>[p,g])));
+/* until one is chosen: clean on a phone, advanced on a computer */
+const AUTO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches?'clean':'adv',layout=()=>S.lay||AUTO;
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S={...clone(base),tuning:'pyth',snap:true,oct:4,set:'scale',tab:'tones',lay:null,pg:'Meditate',now:'',xfade:4,skin:'lake',round:true,info:true,dig:true,aim:true,rd:1,zm:{water:.75,sand:.75},bells:true,letters:'pyth',tend:'fade',lib:'sounds',nid:'',fav:[],rec:[],jmine:[],jdraft:{name:'',steps:[]},fold:{},breath:{on:false,pat:'even',amt:.7,words:true},person:{name:'',dob:'',up:0},mala:{n:108,gap:8},vx:{n:9,m:2,r:9},trn:90,table:{d:75,ball:10},ex:{fmt:'png',bg:'lake',size:'2048',style:'beads',seeds:250,coil:6},master:.6,fade:4,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,saved:[]};
+try{const o=JSON.parse(localStorage.getItem('tarn1'));if(o&&o.layers?.length)S={...S,...o,bowl:{...S.bowl,...o.bowl},ex:{...S.ex,...o.ex},table:{...S.table,...o.table},breath:{...S.breath,...o.breath},person:{...S.person,...o.person},mala:{...S.mala,...o.mala},vx:{...S.vx,...o.vx},zm:{...S.zm,...o.zm}}}catch{}
+let saveT;const keep=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('tarn1',JSON.stringify(S))}catch{}},300)};
+
+/* tuning: A4 = 432 always */
+const noteHz=([s,o])=>S.tuning==='pyth'?256*PYTH[s]*2**(o-4):432*2**((s-9)/12+o-4);
+const near=hz=>{let best;const o=Math.floor(lg(hz/250))+4;for(let k=o-1;k<=o+1;k++)for(let s=0;s<12;s++){const c=1200*lg(hz/noteHz([s,k]));if(!best||Math.abs(c)<Math.abs(best.c))best={s,o:k,c}}return best};
+const retune=()=>S.layers.forEach(l=>{if(l.note)l.hz=noteHz(l.note)});
+const cur=()=>S.layers[S.sel];
+const fmt=h=>h>=1000?h.toFixed(h%1?1:0):(Math.abs(h-Math.round(h))<.005?String(Math.round(h)):h.toFixed(1));
+
+/* ---------- sound ---------- */
+let A=null,playing=false,voices=new Map(),singV=null,killT;
+const care=f=>f<1000?1:f<3500?1-.62*(lg(f/1000)/lg(3.5)):.38; // keeps piercing highs level with the lows
+const beatOf=l=>l.beat??S.beat.hz;
+const WN={sine:1,triangle:.95,square:.42,sawtooth:.45,pulse:.42};
+function audio(){
+ if(A){A.x.resume();return A}
+ const x=new (window.AudioContext||window.webkitAudioContext)(window.TarnNative?{latencyHint:'balanced'}:{}),g=(v=1)=>{const n=x.createGain();n.gain.value=v;return n};
+ A={x,g,tone:g(),pulse:g(),fade:g(0),sleep:g(),bowl:g(),master:g(),wet:g(),an:x.createAnalyser(),eye:x.createAnalyser(),noise:{},conv:null};
+ const lim=x.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=16;lim.attack.value=.004;lim.release.value=.25;
+ A.lfo=x.createOscillator();A.depth=g(0);A.lfo.connect(A.depth).connect(A.pulse.gain);A.lfo.start();
+ A.tone.connect(A.pulse).connect(A.fade);A.send=g();A.fade.connect(A.sleep);A.fade.connect(A.send);A.bowl.connect(A.sleep);A.bowl.connect(A.send);
+ A.nbus=g();A.nfade=g(0);A.nbus.connect(A.nfade).connect(A.sleep);A.wet.connect(A.sleep);A.eye.fftSize=16384;A.eye.smoothingTimeConstant=0;A.spec=new Float32Array(8192);A.buf=new Float32Array(16384);A.sleep.connect(A.eye);A.sleep.connect(A.master).connect(lim).connect(A.an).connect(x.destination);
+ const im=new Float32Array(48),re=new Float32Array(48);for(let n=1;n<48;n++)re[n]=2*Math.sin(Math.PI*n*.2)/(Math.PI*n);A.pw=x.createPeriodicWave(re,im);
+ const N=x.sampleRate*7|0,F=x.sampleRate*.5|0;
+ for(const k of ['white','pink','brown']){const b=x.createBuffer(2,N,x.sampleRate);for(let c=0;c<2;c++){const r=new Float32Array(N+F);let a0=0,a1=0,a2=0,l=0;
+  for(let i=0;i<N+F;i++){const w=Math.random()*2-1;if(k==='white')r[i]=w*.25;else if(k==='pink'){a0=.99765*a0+w*.099046;a1=.963*a1+w*.2965164;a2=.57*a2+w*1.0526913;r[i]=(a0+a1+a2+w*.1848)*.09}else{l=(l+.02*w)/1.02;r[i]=l*2.2}}
+  const d=b.getChannelData(c);for(let i=0;i<N;i++){const t=i/F;d[i]=i<F?r[i]*Math.sqrt(t)+r[N+i]*Math.sqrt(1-t):r[i]}}
+  const s=x.createBufferSource();s.buffer=b;s.loop=true;const q=g(0);s.connect(q).connect(A.nbus);s.start();A.noise[k]=q}
+ A.hit=A.noise.white&&x.createBuffer(1,x.sampleRate*.05|0,x.sampleRate);{const d=A.hit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*7)}
+ setMaster();setNoise();setBeat(true);setSpace();return A}
+const NAT=window.TarnNative||null;let XF=0,FS=false;const slow=t=>XF?Math.max(t,XF/3):t; // XF is the crossfade in progress, in seconds
+const to=(p,v,t=.03)=>p.setTargetAtTime(v,A.x.currentTime,t);
+const setMaster=()=>A&&to(A.master.gain,S.master**2*1.3,.05);
+const setNoise=()=>{if(A)for(const k in A.noise)to(A.noise[k].gain,S.noise[k]**2*1.2,slow(.08))};
+function impulse(sec){const r=A.x.sampleRate,n=sec*r|0,b=A.x.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const t=i/n,a=.75*(1-t)**2+.05,e=Math.exp(-6.9*t)*Math.min(1,i/(r*.012));y+=a*(Math.random()*2-1-y);d[i]=y*e}}return b}
+function setSpace(){if(!A)return;const [,sec]=SPACES[S.space.kind];to(A.wet.gain,S.space.mix**1.3*1.6,slow(.1));
+ if(A.kind===S.space.kind)return;A.kind=S.space.kind;const old=A.conv;A.conv=null;
+ if(old){to(old.g.gain,0,slow(.15));setTimeout(()=>{try{A.send.disconnect(old.c)}catch{}old.g.disconnect()},1200+XF*2300)}
+ if(sec){const c=A.x.createConvolver(),g=A.g(0);c.buffer=impulse(sec);A.send.connect(c);c.connect(g).connect(A.wet);to(g.gain,1,slow(.15));A.conv={c,g}}}
+function setBeat(fresh){if(!A)return;const p=S.beat.mode==='pulse';to(A.lfo.frequency,S.beat.hz);to(A.depth.gain,p?.5:0,slow(.1));to(A.pulse.gain,p?.5:1,slow(.1));if(!fresh&&playing)sync()}
+function kill(v){if(!v)return;to(v.l.gain,0,slow(.04));to(v.r.gain,0,slow(.04));v.o.forEach(o=>o.stop(A.x.currentTime+Math.max(.35,XF*2.3)))}
+function sync(){if(!A||!playing)return;const bin=S.beat.mode==='binaural',live=S.layers.filter(l=>l.on).length||1;
+ for(const [l,v] of voices)if(!S.layers.includes(l)){kill(v);voices.delete(l)}
+ for(const l of S.layers){let v=voices.get(l);
+  if(!v||v.wave!==l.wave||v.bin!==bin){kill(v);const m=A.x.createChannelMerger(2);v={wave:l.wave,bin,l:A.g(0),r:A.g(0),o:[]};
+   for(let i=0;i<(bin?2:1);i++){const o=A.x.createOscillator();l.wave==='pulse'?o.setPeriodicWave(A.pw):o.type=l.wave;o.frequency.value=Math.max(.01,l.hz+(bin?(i?.5:-.5)*beatOf(l):0));v.o.push(o)}
+   v.o[0].connect(v.l).connect(m,0,0);v.o[bin?1:0].connect(v.r).connect(m,0,1);m.connect(A.tone);v.o.forEach(o=>o.start());voices.set(l,v)}
+  v.o.forEach((o,i)=>to(o.frequency,Math.max(.01,l.hz+(bin?(i?.5:-.5)*beatOf(l):0)),J?.2:.02));
+  const a=(l.bal+1)*Math.PI/4,lv=l.on?l.vol**2*.75*care(l.hz)*WN[l.wave]/Math.sqrt(live):0;to(v.l.gain,lv*Math.cos(a),slow(.03));to(v.r.gain,lv*Math.sin(a),slow(.03))}}
+function ramp(p,v,s){const t=A.x.currentTime,c=p.value;p.cancelScheduledValues(t);p.setValueAtTime(c,t);p.linearRampToValueAtTime(v,t+s)}
+const air=()=>{const on=playing||singV;ramp(A.nfade.gain,on?1:0,on?Math.max(S.fade+.05,XF):Math.max(.9,XF))};
+/* Play and Sing share the stage: starting one lets the other fade out */
+function play(on=!playing){audio();if(on&&singV)sing(false);playing=on;clearTimeout(killT);
+ if(on){sync();ramp(A.fade.gain,1,Math.max(S.fade+.05,XF))}
+ else{ramp(A.fade.gain,0,Math.max(.9,XF));killT=setTimeout(()=>{voices.forEach(kill);voices.clear()},1100+XF*1000)}
+ air();every(on);drawPlay();if(FS)drawFs()}
+const bowlHz=()=>{let h=cur().hz*2**S.bowl.shift;while(h<55)h*=2;while(h>2200)h/=2;return h};
+let hitAt=-99;
+function strike(mul=1){const a=audio(),x=a.x,t=x.currentTime+.01,m=MATS[S.bowl.mat],hz=bowlHz()*mul,soft=S.bowl.mallet==='felt',long=clamp((256/hz)**.45,.45,1.7),v=S.bowl.vol**2*.55*care(hz);
+ m.p.forEach(([r,lv,s],i)=>{const f=hz*r;if(f>15000)return;const e=a.g(0),T=s*long,amp=v*lv*(soft?Math.exp(-i*.75):1);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(amp,t+(soft?.016:.003));e.gain.exponentialRampToValueAtTime(amp*.001,t+T);e.gain.linearRampToValueAtTime(0,t+T+.05);e.connect(a.bowl);
+  for(const d of m.split?[-1,1]:[0]){const o=x.createOscillator(),g=a.g(d?.5+.12*d:1);o.frequency.value=f*(1+d*m.split/2);o.connect(g).connect(e);o.start(t);o.stop(t+T+.1)}});
+ const b=x.createBufferSource(),bp=x.createBiquadFilter(),bg=a.g(v*(soft?.1:.4));b.buffer=a.hit;bp.type='bandpass';bp.frequency.value=soft?500:Math.min(5200,hz*7);bp.Q.value=.8;b.connect(bp).connect(bg).connect(a.bowl);b.start(t);hitAt=performance.now()/1000}
+/* a bowl rings in four lobes, so it wavers four times for each trip round the rim */
+const singBeat=()=>S.bowl.spd*4,hz1=v=>v.toFixed(v<1?2:1)+' Hz';
+function sing(on=!singV){const a=audio(),x=a.x;if(on&&playing)play(false);
+ if(singV){const q=singV;singV=null;to(q.g.gain,0,slow(.7));q.o.forEach(o=>o.stop(x.currentTime+5+XF*2.3))}
+ if(on){const m=MATS[S.bowl.mat],g=a.g(0),am=a.g(1),pan=x.createStereoPanner(),ears=x.createChannelMerger(2),o=[];
+  m.p.slice(0,3).forEach(([r,l],i)=>[-1,1].forEach(d=>{const q=x.createOscillator(),k=a.g(i?l*.13:.7);q.frequency.value=bowlHz()*r+d*singBeat()/2;q.connect(k).connect(ears,0,d<0?0:1);q.start();o.push(q)}));
+  const l1=x.createOscillator(),l2=x.createOscillator(),d1=a.g(0),d2=a.g(0);l1.connect(d1).connect(am.gain);l2.connect(d2).connect(pan.pan);l1.start();l2.start();
+  ears.connect(g).connect(am).connect(pan).connect(a.bowl);singV={g,am,d1,d2,l1,l2,o:[...o,l1,l2],m};singSet(slow(1.4))}
+ air();every();drawPlay();drawRead();if(FS)drawFs()}
+function singSet(t=.1){if(!singV)return;const b=S.bowl,v=singV;to(v.g.gain,b.slev**2*.36*care(bowlHz()),t);to(v.l1.frequency,singBeat(),.2);singTune(.2);drawRead();to(v.l2.frequency,b.spd,.2);to(v.am.gain,1-.3*b.mov,.2);to(v.d1.gain,.3*b.mov,.2);to(v.d2.gain,.65*b.mov,.2)}
+function singTune(t=.05){if(!singV)return;singV.o.slice(0,-2).forEach((q,i)=>to(q.frequency,bowlHz()*singV.m.p[i>>1][0]+(i%2?1:-1)*singBeat()/2,t))}
+let evT;function every(now){clearInterval(evT);if((playing||singV)&&S.bowl.every&&!M){if(now)strike();evT=setInterval(()=>strike(),S.bowl.every*1000)}}
+/* sleep timer */
+let sleepEnd=0;
+function sleep(min){const a=audio();a.sleep.gain.cancelScheduledValues(0);ramp(a.sleep.gain,1,.3);sleepEnd=min?Date.now()+min*6e4:0;
+ if(min){if(!playing&&!singV)play(true);if(S.tend==='fade'){const f=Math.min(300,min*15),t=a.x.currentTime+min*60;a.sleep.gain.setValueAtTime(1,t-f);a.sleep.gain.linearRampToValueAtTime(0,t)}else if(S.bells)strike()}tick()}
+function tick(){const l=Math.ceil((sleepEnd-Date.now())/6e4);if(sleepEnd&&Date.now()>=sleepEnd){sleepEnd=0;J=M=null;drawBeads();drawSes();room();if(S.tend==='bell')quiet(6,true);else{singV?sing(false):play(false);setTimeout(()=>{A.sleep.gain.cancelScheduledValues(0);to(A.sleep.gain,1,.1)},1500)}}
+ $('#timer').textContent=sleepEnd?`${l} min left`:'Timer';$('#timer').classList.toggle('on',!!sleepEnd)}
+setInterval(tick,1000);
+
+/* ---------- updates ---------- */
+/* The build fills REL in. The apps fetch only a new copy of this page; TarnShell is the app around it, which keeps the copy. */
+const REL=/*REL*/{build:0,version:'',home:'',kind:''}/*END*/,SHELL=window.TarnShell||null;let UPD={s:''};
+function sha256(b){const K=[],H=[];for(let n=2,i=0;i<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p){if(i<8)H[i]=(n**.5%1*2**32)|0;K[i++]=(Math.cbrt(n)%1*2**32)|0}}
+ const L=b.length,N=(L+72>>6)<<6,m=new Uint8Array(N),v=new DataView(m.buffer),w=new Int32Array(64),rr=(x,n)=>x>>>n|x<<32-n;m.set(b);m[L]=128;v.setUint32(N-8,Math.floor(L/2**29));v.setUint32(N-4,L<<3);
+ for(let o=0;o<N;o+=64){for(let i=0;i<64;i++)w[i]=i<16?v.getInt32(o+i*4):w[i-16]+(rr(w[i-15],7)^rr(w[i-15],18)^w[i-15]>>>3)+w[i-7]+(rr(w[i-2],17)^rr(w[i-2],19)^w[i-2]>>>10);let [a,c,d,e,f,g,h,k]=H;
+  for(let i=0;i<64;i++){const t=k+(rr(f,6)^rr(f,11)^rr(f,25))+(f&g^~f&h)+K[i]+w[i]|0,u=(rr(a,2)^rr(a,13)^rr(a,22))+(a&c^a&d^c&d)|0;k=h;h=g;g=f;f=e+t|0;e=d;d=c;c=a;a=t+u|0}
+  [a,c,d,e,f,g,h,k].forEach((x,i)=>H[i]=H[i]+x|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const say=(s,o={})=>{UPD={s,...o};const e=$('#upd');if(e)e.innerHTML=updUI()};
+const NEWS={check:'Looking…',get:'Fetching the new version…',last:'You have the latest version.',off:'Could not reach GitHub. Check the connection and try again.',bad:'The download was incomplete, so nothing was changed. Please try again.',docker:'A new version is out. Your Tarn server fetches it by itself within half an hour. Reload the page after that.'};
+function updUI(){const v=UPD.v,b=(a,t)=>`<button class="pill gap" data-act="${a}">${t}</button>`;return `<p class="soft">Tarn ${REL.version}</p>${UPD.s==='new'||UPD.s==='shell'?`<p class="gap"><b>Version ${v.version} is ready.</b>${v.notes?`<br><span class="soft">${v.notes.replace(/[&<>]/g,'')}</span>`:''}</p>${UPD.s==='new'?`<p class="soft">Tarn restarts when it updates. Your presets and settings stay.</p>${b('upget','Update Tarn')}`:`<p class="soft">This one changes the app itself, so it installs like the first time. Your presets and settings stay.</p>${b('upopen','Download the new app')}`}`:(UPD.s?`<p class="gap">${NEWS[UPD.s]}</p>`:'')+(UPD.s==='check'||UPD.s==='get'?'':b('upcheck','Check for updates'))}`}
+async function upcheck(){say('check');try{const r=await fetch(REL.home+'version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();
+ if(!(v.build>REL.build))say('last');else if(REL.kind==='docker')say('docker');else if(SHELL&&v.shell>SHELL.shell())say('shell',{v});else say('new',{v})}catch{say('off')}}
+async function upget(){const v=UPD.v;if(!v)return;if(!SHELL){location.reload();return}say('get');try{const r=await fetch(REL.home+v.page,{cache:'no-store'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+ if(b.length!==v.size||sha256(b)!==v.sha256)return say('bad');singV?sing(false):playing&&play(false);setTimeout(()=>SHELL.install(v.build,new TextDecoder().decode(b)),400)}catch{say('off')}}
+function upopen(){const k=/Android/.test(navigator.userAgent)?'android':/Mac/.test(navigator.userAgent)?'mac':'windows';SHELL?.open(UPD.v.downloads[k])}
+
+/* ---------- interface ---------- */
+const P=(th,r)=>[200+r*Math.sin(th),200-r*Math.cos(th)],ang=h=>TAU*(((lg(h/256)%1)+1)%1);
+function drawRim(){const m=MATS[S.bowl.mat].c;
+ let h=`<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="color-mix(in oklab,${m} 78%,#04252c)"/><stop offset=".55" stop-color="color-mix(in oklab,${m} 38%,#04252c)"/><stop offset="1" stop-color="color-mix(in oklab,${m} 56%,#04252c)"/></linearGradient></defs>
+ <circle cx="200" cy="200" r="176" fill="none" stroke="url(#rg)" stroke-width="44" class="band"/><circle cx="200" cy="200" r="197.5" fill="none" stroke="color-mix(in oklab,${m} 85%,#fff)" stroke-opacity=".55" stroke-width="1.6"/><circle cx="200" cy="200" r="155" fill="none" stroke="#02161b" stroke-opacity=".75" stroke-width="4"/>`;
+ /* beads first claim their place: each slides inward until it touches no other, then a note letter under one steps aside */
+ const put=[];S.layers.map((l,i)=>i).sort((a,b)=>(b===S.sel)-(a===S.sel)).forEach(i=>{const l=S.layers[i],th=ang(l.hz),z=i===S.sel?19:14;let at;
+  for(const d of [0,.2,-.2,.4,-.4]){for(let q=176;q>=24&&!at;q-=2){const [x,y]=P(th+d,q);if(put.every(b=>Math.hypot(b.x-x,b.y-y)>=b.z+z+1))at={x,y,z,i,l}}if(at)break}
+  put.push(at||{x:P(th,24)[0],y:P(th,24)[1],z,i,l})});
+ for(let s=0;s<12;s++){const [x,y]=P(ang(noteHz([s,4])),176);if(put.some(b=>Math.hypot(b.x-x,b.y-y)<b.z+11))continue;h+=`<text x="${x}" y="${y}" style="paint-order:stroke;stroke:#04252caa;stroke-width:4px;${NAMES[s].length>1?'font-size:14px':''}">${NAMES[s]}</text>`}
+ put.reverse().forEach(({x,y,z,i,l})=>{h+=`<g class="bead" data-i="${i}" opacity="${l.on?1:.5}"><circle cx="${x}" cy="${y}" r="26" fill="transparent"/><circle cx="${x}" cy="${y}" r="${z}" fill="${COL[i]}" stroke="#04252c" stroke-width="2.5"/><text x="${x}" y="${y+.5}">${near(l.hz).o}</text></g>`});
+ $('#rim').innerHTML=h}
+/* the reading shrinks to fit its row, whatever the typeface or the number */
+const fitHz=()=>{const e=$('#hz'),room=$('#hzw').clientWidth-$('#hzw span').offsetWidth-10;e.style.fontSize='';e.style.width='0';let w=e.scrollWidth+3;if(room>40&&w>room){e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*room/w+'px';w=Math.min(room,e.scrollWidth+3)}e.style.width=w+'px'};document.fonts?.ready.then(()=>fitHz());document.fonts?.addEventListener?.('loadingdone',()=>fitHz());addEventListener('resize',()=>fitHz());
+function drawRead(force){const l=cur(),n=near(l.hz),c=Math.round(n.c*10)/10;if(force||document.activeElement!==$('#hz'))$('#hz').value=l.hz.toFixed(2);fitHz();
+ $('#sub').textContent=l.hz<20?`Too low to hear as a tone${S.dig?`. Number ${rootOf(l.hz).n}`:''}`:l.hz<70&&!singV?`${NAMES[n.s]}${n.o}${S.dig?`, number ${rootOf(l.hz).n}`:''}. Use headphones`:`${NAMES[n.s]}${n.o}${Math.abs(c)<.5?'':`, ${Math.abs(c).toFixed(0)} cents ${c>0?'above':'below'}`}${S.dig?`, number ${rootOf(l.hz).n}`:''}${singV?`. Beating at ${hz1(singBeat())}`:''}`}
+/* the bowl gives up just enough height for a second row of tones or the turns slider */
+const room=()=>document.body.style.setProperty('--rows',340+(S.view==='orbit'?46:S.view==='vortex'?108:0)+(S.layers.length>5?64:0)+(J||M?70:0)+(J?.steps.some(s=>s.say)?26:0)+'px');
+function drawChips(){const cells=S.layers.length>5?12:6;let h='';for(let i=0;i<cells;i++){const l=S.layers[i],on=i===S.sel;h+=l?`<div style="--c:${COL[i]}"><button data-act="sel" data-v="${i}" class="${on?'sel':''} ${l.on?'':'off'} ${fmt(l.hz).length>6?'long':''}" aria-label="Layer ${i+1}, ${fmt(l.hz)} hertz" aria-pressed="${on}"><i></i>${fmt(l.hz)}</button>${on&&S.layers.length>1?`<button class="x" data-act="rm" data-v="${i}" aria-label="Remove ${fmt(l.hz)} hertz"><span>×</span></button>`:''}</div>`:i===S.layers.length&&i<MAX?`<div><button class="add" data-act="add" aria-label="Add a layer">+</button></div>`:`<div><button class="none" disabled aria-hidden="true"></button></div>`}$('#chips').innerHTML=h;room()}
+const toastEl=$('#toast');let toastT;function toast(t,undo){const e=toastEl;(document.querySelector('dialog[open]')||document.body).append(e);e.textContent=t;e.style.paddingRight=undo?'':'18px';if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{e.classList.remove('on');undo()};e.append(b)}else e.style.paddingBlock='12px';if(undo)e.style.paddingBlock='';e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),5000)}
+const PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+function drawPlay(){const p=$('#play'),g=$('#sing'),sv=!!singV;p.innerHTML=(playing?PAUSE:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.860l12.600-7.800a1 1 0 0 0 0-1.720L8.500 3.340A1 1 0 0 0 7 4.200Z"/></svg>')+(playing?'Pause':'Play');
+ g.innerHTML=(sv?PAUSE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="18" cy="6" r="3.600" fill="currentColor" stroke="none"/></svg>')+(sv?'Pause':'Sing');
+ p.classList.toggle('on',playing);g.classList.toggle('on',sv);p.setAttribute('aria-label',playing?'Pause the tones':'Play the tones');g.setAttribute('aria-label',sv?'Pause the singing bowl':'Circle the rim so the bowl sings');$('#mal').classList.toggle('on',sv);tell()}
+const tell=()=>{if(!NAT)return;try{NAT.state(playing||!!singV,J?J.name:S.nid?S.nid.slice(2):singV?'Singing bowl':'Tarn',S.layers.filter(l=>l.on).map(l=>num(l.hz)).join(', ')+' Hz')}catch{}};
+const drawVol=()=>document.querySelectorAll('[data-r=master]').forEach(e=>{e.value=S.master;e.style.setProperty('--p',S.master*100+'%');e.nextElementSibling.textContent=pc(S.master)});
+const drawTurns=()=>{const e=$('#trnM');e.value=S.trn;e.style.setProperty('--p',(S.trn-6)/234*100+'%');e.nextElementSibling.textContent=S.trn};
+const drawViews=()=>{const orb=S.view==='orbit';$('#tr').hidden=!orb;$('#vx').hidden=S.view!=='vortex';room();drawTurns();drawVx();$('#exp').hidden=!['orbit','seeds','vortex'].includes(S.view);$('#views').innerHTML=Object.entries(VIEWS).map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${n}</button>`).join('')};
+const drawTabs=()=>$('#tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" data-act="tab" data-v="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('');
+const seg=(act,o,v)=>`<div class="seg" role="group">${(Array.isArray(o)?o:Object.entries(o)).map(([k,n])=>`<button data-act="${act}" data-v="${k}" aria-pressed="${String(k)===String(v)}">${n}</button>`).join('')}</div>`;
+const rng=(id,name,v,min,max,step,txt,c)=>`<label class="f"${c?` style="--c:${c}"`:''}><span>${name}</span><input type="range" id="${id}" data-r="${id}" min="${min}" max="${max}" step="${step}" value="${v}" style="--p:${(v-min)/(max-min)*100}%"><output>${txt}</output></label>`;
+const pc=v=>Math.round(v*100)+'%',balS=b=>Math.abs(b)<.03?'Mid':(b<0?'L':'R')+Math.round(Math.abs(b)*100),spdT=v=>(1/v).toFixed(1)+' s',spdV=p=>Math.round(.05*40**p*1000)/1000,spdP=v=>Math.log(v/.05)/Math.log(40),spdN=()=>`Beats at ${hz1(singBeat())} between your ears, four to a circle. Circle faster and the beat quickens. This is separate from the Play beat.`,balT=b=>Math.abs(b)<.03?'Centre':(b<0?'L ':'R ')+Math.round(Math.abs(b)*100),sw=(act,n,on)=>`<button class="sw" role="switch" data-act="${act}" aria-checked="${!!on}">${n}</button>`;
+const beatHz=s=>Math.round(.5*80**s*10)/10,beatS=h=>Math.log(h/.5)/Math.log(80);
+const bowlSvg=(k)=>{const c=MATS[k].c,t=k==='crystal'||k==='glass'?.72:1;return `<svg viewBox="0 0 80 52" aria-hidden="true"><defs><linearGradient id="b${k}"><stop offset="0" stop-color="color-mix(in oklab,${c} 70%,#fff)"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="color-mix(in oklab,${c} 45%,#04252c)"/></linearGradient></defs><ellipse cx="42" cy="47" rx="24" ry="3.500" fill="#02161b" opacity=".5"/><path d="M4 12C5 34 20 47 40 47S75 34 76 12Z" fill="url(#b${k})" opacity="${t}"/><ellipse cx="40" cy="12" rx="36" ry="8" fill="color-mix(in oklab,${c} 35%,#04252c)"/><path d="M4 12a36 8 0 0 0 72 0" fill="none" stroke="color-mix(in oklab,${c} 60%,#fff)" stroke-width="1.800"/><path d="M14 24c3 9 8 14 14 17" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.500" stroke-linecap="round"/></svg>`};
+const desc=p=>sums(p);
+const WI={sine:'M1 7C4-3 7-3 10 7S16 17 19 7',triangle:'M1 7 5.500 1l9 12L19 7',square:'M1 13V2h9v11h9V2',sawtooth:'M1 13 10 2v11l9-11v11',pulse:'M1 13V2h4v11h9V2h4v11'},WN2={sine:'Sine',triangle:'Triangle',square:'Square',sawtooth:'Saw',pulse:'Pulse'};
+const compact=(l,i)=>{const s=(k,n,v,a,b,st,t)=>`<label>${n}<input type="range" id="${k}" data-r="${k}" aria-label="${n}, layer ${i+1}" min="${a}" max="${b}" step="${st}" value="${v}" style="--p:${(v-a)/(b-a)*100}%"><output>${t}</output></label>`;
+ return `<div class="cl" style="--c:${COL[i]}"><div class="a"><i></i><b>${fmt(l.hz)}</b><div class="w" role="group" aria-label="Waveform">${Object.keys(WI).map(k=>`<button data-act="wave${i}" data-v="${k}" aria-pressed="${l.wave===k}" aria-label="${WN2[k]}" title="${WN2[k]}"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"><path d="${WI[k]}"/></svg></button>`).join('')}</div><button class="t" data-act="mute" data-v="${i}" aria-pressed="${!l.on}">${l.on?'Mute':'Off'}</button>${S.layers.length>1?`<button class="t" style="width:28px;font-size:20px" data-act="rm" data-v="${i}" aria-label="Remove ${fmt(l.hz)} hertz">×</button>`:''}</div><div class="b">${s('vol'+i,'Level',l.vol,0,1,.01,pc(l.vol))}${s('bal'+i,'Pan',l.bal,-1,1,.02,balS(l.bal))}</div></div>`};
+let PQ='';
+const PAN={
+tones(){const l=cur();let h=seg('set',{scale:'432 scale',solf:'Solfeggio',chak:'Chakras',plan:'Planets',org:'Body'},S.set);
+ if(S.set==='scale'){const k=(s)=>{const z=noteHz([s,S.oct]);return `<button data-act="note" data-v="${s}" class="${NAMES[s].length>1?'s':''} ${Math.abs(z-l.hz)<.01?'on':''}">${NAMES[s]}<small>${fmt(z)}</small></button>`};
+  h+=`<div class="oct"><button data-act="octv" data-v="-1" aria-label="Lower octave">−</button><span>Octave ${S.oct}</span><button data-act="octv" data-v="1" aria-label="Higher octave">+</button></div><div class="keys"><span></span>${k(1)}${k(3)}<span></span><span></span>${k(6)}${k(8)}${k(10)}<span></span>${[0,2,4,5,7,9,11].map(k).join('')}</div><div class="gap">${sw('snap','Snap to notes when turning the rim',S.snap)}</div>`}
+ else if(S.set==='solf')h+=`<div class="list gap">${SOLF.map(([f,n],i)=>`<button data-act="fix" data-v="${f}" class="${l.hz===f?'on':''}" style="--c:color-mix(in oklab,#62bfe0 ${100-i*11}%,#c3e3a1)"><i></i><span>${n}</span><b>${f}</b></button>`).join('')}</div>`;
+ else if(S.set==='org')h+=`<div class="list gap">${ORG.map(([f,n],i)=>`<button data-act="fix" data-v="${f}" class="${Math.abs(l.hz-f)<.005?'on':''}" style="--c:color-mix(in oklab,#c3e3a1 ${100-i*6}%,#62bfe0)"><i></i><span>${n}</span><b>${f}</b></button>`).join('')}</div>`;
+ else if(S.set==='plan')h+=`<div class="list gap">${PLAN.map(([f,n,c])=>`<button data-act="fix" data-v="${f}" class="${Math.abs(l.hz-f)<.005?'on':''}" style="--c:${c}"><i></i><span>${n}</span><b>${f.toFixed(2)}</b></button>`).join('')}</div>`;
+ else h+=`<div class="list gap">${CHAK.map(([s,n,k,c])=>`<button data-act="chak" data-v="${s}" class="${Math.abs(l.hz-noteHz([s,4]))<.01?'on':''}" style="--c:${c}"><i></i><span>${n} <span class="soft">${k}</span></span><b>${fmt(noteHz([s,4]))}</b></button>`).join('')}</div>`;
+ if(S.layers.length<MAX)h+=`<span class="lab">Add a layer above ${fmt(l.hz)} Hz</span><div class="harm">${HARM.map(([n,t],i)=>`<button data-act="harm" data-v="${i}">${n}<small>${t}</small></button>`).join('')}</div>`;
+ return h},
+layers(){return (layout()==='adv'?'':rng('master','Volume',S.master,0,1,.01,pc(S.master)))+(layout()==='adv'?S.layers.map(compact).join(''):S.layers.map((l,i)=>`<div class="lay" style="--c:${COL[i]}"><div class="top"><i></i><b>${fmt(l.hz)} Hz</b><button data-act="mute" data-v="${i}">${l.on?'Mute':'Unmute'}</button>${S.layers.length>1?`<button data-act="rm" data-v="${i}">Remove</button>`:''}</div>${rng('vol'+i,'Level',l.vol,0,1,.01,pc(l.vol))}${rng('bal'+i,'Balance',l.bal,-1,1,.02,balT(l.bal))}${seg('wave'+i,{sine:'Sine',triangle:'Tri',square:'Square',sawtooth:'Saw',pulse:'Pulse'},l.wave)}</div>`).join(''))+(S.layers.length<MAX?'<button class="go gap" data-act="add">Add a layer</button>':'')},
+bowls(){const b=S.bowl;return `<section><div class="bowls">${Object.keys(MATS).map(k=>`<button data-act="mat" data-v="${k}" aria-pressed="${b.mat===k}">${bowlSvg(k)}${MATS[k].n}</button>`).join('')}</div>
+ <span class="lab">Pitch against the selected tone</span>${seg('shift',[['-1','Octave below'],['0','Same'],['1','Octave above']],b.shift)}</section>
+ <section><h3>Sing</h3>${rng('slev','Level',b.slev,0,1,.01,pc(b.slev))}${rng('spd','One circle',spdP(b.spd),0,1,.005,spdT(b.spd))}<p class="soft" id="spn" style="margin-bottom:6px">${spdN()}</p>${rng('mov','Movement',b.mov,0,1,.01,pc(b.mov))}</section>
+ <section><h3>Strike</h3>${rng('bvol','Level',b.vol,0,1,.01,pc(b.vol))}<span class="lab">Mallet</span>${seg('mallet',{felt:'Felt',wood:'Wood'},b.mallet)}<span class="lab">Strike by itself during Play or Sing</span>${seg('every',[[0,'Never'],[8,'8 s'],[15,'15 s'],[30,'30 s'],[60,'1 min']],b.every)}</section>`},
+space(){return `<section><h3>Reverb</h3>${seg('space',Object.fromEntries(Object.entries(SPACES).map(([k,v])=>[k,v[0]])),S.space.kind)}${rng('mix','Amount',S.space.mix,0,1,.01,pc(S.space.mix))}</section>
+ <section><h3>Beat</h3>${seg('beat',{off:'Off',binaural:'Binaural',pulse:'Pulse'},S.beat.mode)}${rng('bhz','Rate',beatS(S.beat.hz),0,1,.002,S.beat.mode==='binaural'&&S.layers.some(l=>l.beat!=null)?'Mixed':S.beat.hz+' Hz')}<p class="soft">${S.beat.mode==='binaural'?'Wear headphones. Each ear needs its own tone.':S.beat.mode==='pulse'?'Tones swell in and out at this rate.':'Beats shape the Play tones. Binaural needs headphones, Pulse works on speakers.'}</p></section>
+ <section><h3>Noise</h3>${['white','pink','brown'].map(k=>rng('n'+k,k[0].toUpperCase()+k.slice(1),S.noise[k],0,1,.01,pc(S.noise[k]))).join('')}</section>`},
+saved(){return ''}};
+const SEC={};for(const k in TABS){const d=document.createElement('div');d.className='sec';d.id='p-'+k;d.innerHTML=`<button class="st" data-act="fold" data-v="${k}">${TABS[k]}</button><div></div>`;SEC[k]=d}
+const folds=()=>{const a=layout()==='adv';for(const k in SEC){const f=a&&!!S.fold[k];SEC[k].classList.toggle('folded',f);SEC[k].firstChild.setAttribute('aria-expanded',!f)}};
+const drawSec=k=>{const d=SEC[k];if(d.hidden)return;const box=d.lastChild,f=document.activeElement,in_=f&&box.contains(f),a=in_&&f.dataset.act?[f.dataset.act,f.dataset.v]:null,id=in_&&f.id,nm=k==='saved'&&$('#sn')?.value;box.innerHTML=PAN[k]();if(nm)$('#sn').value=nm;(id?document.getElementById(id):a&&[...box.querySelectorAll('[data-act]')].find(b=>b.dataset.act===a[0]&&b.dataset.v===a[1]))?.focus({preventScroll:true})};
+const drawPanel=k=>k?drawSec(k):Object.keys(SEC).forEach(drawSec);
+/* clean shows one menu at a time; advanced spreads them over as many columns as fit */
+function place(){const adv=layout()==='adv',w=innerWidth,c=adv&&w>=1560?4:adv&&w>=1200?3:1,b=document.body.classList;b.toggle('adv',adv);b.toggle('c3',c===3);b.toggle('c4',c===4);
+ const map=c===4?{left:['tones','saved'],panel:['layers','space'],far:['numbers','bowls']}:c===3?{left:['tones','saved','space'],panel:['layers','bowls','numbers']}:{panel:Object.keys(SEC)};
+ for(const q in map)map[q].forEach(k=>$('#'+q).append(SEC[k]));for(const k in SEC)SEC[k].hidden=!adv&&S.tab!==k;folds();drawPanel()}
+let pw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==pw){pw=innerWidth;if(layout()==='adv')place()}});
+function drawDlg(){$('#set').innerHTML=`<h2>Settings</h2>${dkS==='available'||dkS==='installed'?`<button class="go" style="margin:0 0 18px" data-act="inst">${dkS==='installed'?'Open the Mac app':'Install as a Mac app'}</button>`:''}<span class="lab">Look</span>${seg('skin',SKINS,S.skin)}${S.skin==='retro'?'':sw('round','Rounded, floating panels',S.round)}<span class="lab">Layout</span>${seg('layout',{clean:'Clean',adv:'Advanced'},layout())}<p class="soft gap">${layout()==='adv'?'Every control on one screen, as far as the window has room. Press a heading to fold it away.':'One menu at a time, with the bowl in front.'}</p>
+ <h3>Sound</h3>${rng('xf','Crossfade',S.xfade,0,20,.5,S.xfade?S.xfade+' s':'None')}<p class="soft">How slowly one preset melts into the next.</p>${rng('fade','Fade in',S.fade,0,15,.5,S.fade+' s')}${sw('bells','Opening and closing bell',S.bells)}<p class="soft">The bowl is struck when a journey or a bell timer begins and ends.</p>
+ <span class="lab">Scale tuning, always A = 432 Hz</span>${seg('tuning',{pyth:'Pythagorean',equal:'Equal'},S.tuning)}<p class="soft gap">${S.tuning==='pyth'?'Built from pure 3:2 fifths. Middle C is exactly 256 Hz.':'Twelve even steps. Middle C is 256.87 Hz.'}</p>
+ <h3>Numbers</h3><span class="lab" style="margin-top:0">Letters</span>${seg('letters',{pyth:'Pythagorean',chal:'Chaldean'},S.letters)}<p class="soft gap">${S.letters==='chal'?'An older table, matched by sound. No letter is given 9.':'A is 1, B is 2, on to I as 9, then round again.'}</p>${sw('info','Explain the numbers',S.info)}${sw('dig','Show the number of each tone',S.dig)}
+ <h3>Library</h3>${sw('aim','Describe presets and journeys',S.aim)}
+ <h3>Visuals</h3>${sw('calm','Hold the visuals still',S.calm)}<span class="lab">Sand table</span>${rng('tbd','Diameter',S.table.d,30,150,1,S.table.d+' cm')}${rng('tbb','Ball',S.table.ball,4,25,1,S.table.ball+' mm')}<div id="k"><h3>Keyboard</h3><dl><dt>Space</dt><dd>Play or pause</dd><dt>S</dt><dd>Sing or pause</dd><dt>B</dt><dd>Strike the bowl</dd><dt>F</dt><dd>Full screen visual, scroll or pinch to zoom</dd><dt>Delete</dt><dd>Remove the selected layer</dd><dt>Left, right</dt><dd>Tune by 0.1 Hz, with Shift by 1 Hz</dd><dt>Up, down</dt><dd>Move one octave</dd><dt>1 to 9</dt><dd>Choose a layer</dd></dl></div>${REL.home?`<h3>Version</h3><div id="upd">${updUI()}</div>`:''}<button class="go" data-act="close">Done</button>`;
+ $('#sleep').innerHTML=`<h2>Timer</h2>${seg('tend',{fade:'Fade to sleep',bell:'End with a bell'},S.tend)}<p class="soft gap">${S.tend==='fade'?'The sound fades away slowly, over as much as the last five minutes.':S.bells?'A strike opens the session and another closes it.':'The bells are turned off in Settings, so the sound will simply fade.'}</p><div class="ngrid gap">${[5,11,15,22,30,33,45,60,75,90,108,120].map(m=>`<button data-act="slp" data-v="${m}">${m}<small>min</small></button>`).join('')}</div>${sleepEnd?'<button class="pill gap" data-act="slp" data-v="0">Turn the timer off</button>':''}<button class="go" data-act="close">Done</button>`}
+function tune(hz,note=null,quiet){if(J){endJ();toast('Journey ended. The sound stays as it was')}const l=cur();l.hz=note?noteHz(note):Math.round(clamp(hz,.1,22000)*1000)/1000;l.note=note;if(note)S.oct=clamp(note[1],0,9);sync();singTune();drawRim();drawRead(!quiet);drawChips();drawPanel('tones');if(!drag)drawPanel('numbers');if(layout()==='adv'||!drag)drawPanel('layers');keep()}
+function all(){retune();S.sel=clamp(S.sel,0,S.layers.length-1);drawRim();drawRead(true);drawChips();drawVol();drawPlay();drawViews();drawTabs();place();drawDlg();keep()}
+function load(p){J=M=null;drawBeads();drawSes();XF=S.xfade;p.bowl={...base.bowl,...p.bowl};Object.assign(S,clone({layers:p.layers,noise:p.noise,beat:p.beat,space:p.space,bowl:p.bowl,view:p.view}),{sel:0});retune();if(A){setNoise();setSpace();setBeat();sync()}if(p.start==='sing')sing(true);else if(!playing)play(true);else every(true);XF=0;all()}
+const oct=d=>{const l=cur();l.note?(l.note[1]+d>=-1&&l.note[1]+d<=10&&tune(0,[l.note[0],l.note[1]+d])):tune(l.hz*2**d)};
+const ACT={play:()=>play(),oct:v=>oct(+v),nudge:v=>tune(cur().hz+v*.1),sel:v=>{S.sel=+v;const n=cur().note;if(n)S.oct=clamp(n[1],0,9);all();singTune()},
+ add(){if(S.layers.length>=MAX)return;endJ();const n=near(cur().hz*1.5);S.layers.push(lay([n.s,n.o],.4));S.sel=S.layers.length-1;retune();sync();all()},
+ harm:v=>{endJ();S.layers.push(lay(null,.4,{hz:Math.round(cur().hz*HARM[v][2]*1000)/1000}));sync();all()},
+ view:v=>{S.view=v;drawViews();if(FS){drawFs();fit()}keep()},tab:v=>{S.tab=v;drawTabs();keep();if(layout()==='adv')SEC[v].scrollIntoView({behavior:S.calm?'auto':'smooth'});else{place();if(innerWidth>=900)$('#side').scrollTop=0}},set:v=>{S.set=v;drawPanel();keep()},
+ octv:v=>{S.oct=clamp(S.oct+ +v,0,9);drawPanel();keep()},note:v=>tune(0,[+v,S.oct]),fix:v=>tune(+v),chak:v=>tune(0,[+v,4]),snap(){S.snap=!S.snap;drawPanel();keep()},
+ mute:v=>{const l=S.layers[v];l.on=!l.on;sync();all()},rm:v=>{v=+v;if(S.layers.length<2)return;endJ();const [l]=S.layers.splice(v,1),was=S.sel;if(S.sel>=v&&S.sel)S.sel--;sync();all();singTune();toast(`Removed ${fmt(l.hz)} Hz`,()=>{if(S.layers.length>=MAX)return;S.layers.splice(Math.min(v,S.layers.length),0,l);S.sel=was;sync();all();singTune()})},
+ layout:v=>{S.lay=v;place();drawTabs();drawDlg();keep()},export:()=>openExport(),
+ mat:v=>{S.bowl.mat=v;if(singV)sing(true);else strike();drawRim();drawPanel('bowls');keep()},sing:()=>sing(),mallet:v=>{S.bowl.mallet=v;drawPanel('bowls');strike();keep()},shift:v=>{S.bowl.shift=+v;drawPanel('bowls');if(singV){singTune();singSet()}else strike();keep()},every:v=>{S.bowl.every=+v;drawPanel('bowls');every(true);keep()},
+ space:v=>{S.space.kind=v;setSpace();drawPanel();keep()},beat:v=>{S.beat.mode=v;setBeat();drawPanel();keep()},
+ pg:v=>{S.pg=v;PQ='';drawPanel('saved');keep()},mine:v=>{S.nid='y:'+S.saved[v].name;seen(S.nid);load({...clone(S.saved[v]),view:S.view})},built:v=>{S.nid='b:'+BUILT[v][0];seen(S.nid);load({...clone(base),view:S.view,...clone(BUILT[v][2])})},del:v=>{const [p]=S.saved.splice(v,1);drawPanel('saved');keep();toast(`Deleted ${p.name}`,()=>{S.saved.splice(v,0,p);drawPanel('saved');keep()})},
+ tuning:v=>{S.tuning=v;all();sync();singTune()},calm(){S.calm=!S.calm;drawDlg();keep()},slp:v=>{sleep(+v);$('#sleep').close()},dlg:v=>{drawDlg();$('#'+v).showModal()},close(){document.querySelectorAll('dialog[open]').forEach(d=>d.close())}};
+document.addEventListener('click',e=>{if(e.target.tagName==='DIALOG')return e.target.close();const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,w=a.match(/^wave(\d+)$/);if(w){S.layers[w[1]].wave=b.dataset.v;sync();drawPanel();keep()}else ACT[a]?.(b.dataset.v)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){const n=$('#sn').value.trim()||`Sound ${S.saved.length+1}`;S.saved.unshift(clone({name:n,layers:S.layers,noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,view:S.view,start:singV?'sing':'play'}));drawPanel();keep()}});
+document.addEventListener('input',e=>{if(e.target.id==='ps'){PQ=e.target.value;$('#pl').innerHTML=plist();document.querySelectorAll('#pgs button').forEach(b=>b.setAttribute('aria-pressed',!PQ&&b.dataset.v===S.pg));return}const k=e.target.dataset.r;if(!k)return;const v=+e.target.value,o=e.target.nextElementSibling,t=e.target;t.style.setProperty('--p',(v-t.min)/(t.max-t.min)*100+'%');if(XIN[k]){XIN[k](v,o);keep();return}let m;
+ if(k==='master'){S.master=v;setMaster();drawVol()}else if(m=k.match(/^(vol|bal)(\d+)$/)){S.layers[m[2]][m[1]]=v;sync();o.textContent=m[1]==='vol'?pc(v):layout()==='adv'?balS(v):balT(v)}
+ else if(k==='mix'){S.space.mix=v;setSpace();o.textContent=pc(v)}else if(k==='bhz'){S.beat.hz=beatHz(v);S.layers.forEach(l=>delete l.beat);if(A){to(A.lfo.frequency,S.beat.hz);sync()}o.textContent=S.beat.hz+' Hz'}
+ else if(k==='bvol'){S.bowl.vol=v;o.textContent=pc(v)}else if(k==='slev'||k==='spd'||k==='mov'){S.bowl[k]=k==='spd'?spdV(v):v;singSet();o.textContent=k==='spd'?spdT(S.bowl.spd):pc(v);if(k==='spd')$('#spn').textContent=spdN()}else if(k==='turns'||k==='seeds'||k==='coil'){k==='turns'?S.trn=v:S.ex[k]=v;o.textContent=k==='coil'?v+' mm':v;if(k==='turns')drawTurns();if($('#export').open)preview()}else if(k==='tbd'||k==='tbb'){k==='tbd'?S.table.d=v:S.table.ball=v;o.textContent=k==='tbd'?v+' cm':v+' mm'}else if(k==='fade'){S.fade=v;o.textContent=v+' s'}else if(k[0]==='n'){S.noise[k.slice(1)]=v;setNoise();o.textContent=pc(v)}keep()});
+$('#hz').addEventListener('focus',e=>e.target.select());
+$('#hz').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#hz').addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(v>0)tune(v);else drawRead(true)});
+$('#tap').addEventListener('click',()=>strike());
+document.addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range])')||document.querySelector('dialog[open]'))return;const r=e.target.matches('input');
+ if(e.key===' '){if(e.target.closest('button'))e.target.blur();e.preventDefault();singV?sing(false):play()}else if(e.key==='b'||e.key==='B')strike();else if(e.key==='s'||e.key==='S')sing();else if(e.key==='Delete'||e.key==='Backspace')ACT.rm(S.sel);else if(/^[1-9]$/.test(e.key)&&S.layers[e.key-1])ACT.sel(e.key-1);
+ else if(!r&&e.key.startsWith('Arrow')){e.preventDefault();e.key==='ArrowUp'?oct(1):e.key==='ArrowDown'?oct(-1):tune(cur().hz+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?1:.1))}});
+/* turning the rim: one turn is one octave */
+let drag=null;const pa=e=>{const r=$('#rim').getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))};
+$('#rim').addEventListener('pointerdown',e=>{const b=e.target.closest('.bead');if(b&&+b.dataset.i!==S.sel)ACT.sel(b.dataset.i);drag={a:pa(e),o:lg(cur().hz),moved:0,bead:!!b};$('#rim').setPointerCapture(e.pointerId);e.preventDefault()});
+$('#rim').addEventListener('pointermove',e=>{if(!drag)return;const a=pa(e);let d=a-drag.a;d-=TAU*Math.round(d/TAU);drag.a=a;drag.moved+=Math.abs(d);if(drag.moved<.03)return;drag.o=clamp(drag.o+d/TAU,lg(16),lg(22000));const h=2**drag.o;if(S.snap){const n=near(h);if(Math.abs(noteHz([n.s,n.o])-cur().hz)>.001)tune(0,[n.s,n.o])}else tune(Math.round(h*100)/100)});
+const up=e=>{if(!drag)return;const d=drag;drag=null;if(e.type==='pointerup'&&d.moved<.03&&!d.bead){const n=near(256*2**(((pa(e)/TAU)+1)%1)),c=lg(cur().hz/noteHz([n.s,4]));tune(0,[n.s,4+Math.round(c)])}drawPanel('layers')};
+$('#rim').addEventListener('pointerup',up);$('#rim').addEventListener('pointercancel',up);
+$('#vessel').addEventListener('wheel',e=>{if(innerWidth<900||FS)return;e.preventDefault();tune(cur().hz*2**(-Math.sign(e.deltaY)/1200*(e.shiftKey?20:4)))},{passive:false});
+
+/* ---------- listening: the spectrum of the real output becomes up to eight moving partials ---------- */
+const slots=Array.from({length:8},()=>({f:256,tf:256,v:0,t:0}));let roar=0,roarT=0,heard=0,act=0,lastL=0;
+function listen(now,dt){
+ if(A&&A.x.state==='running'&&now-lastL>.03){lastL=now;const d=A.spec,bw=A.x.sampleRate/16384,top=Math.min(8170,15500/bw|0),pk=[];A.eye.getFloatFrequencyData(d);let hi=-999;
+  for(let i=2;i<top;i++){const b=d[i];if(b<-84||b<=d[i-1]||b<d[i+1])continue;let fl=0,n=0;for(let k=9;k<17;k++){fl+=Math.max(-140,d[i+k]);n++;if(i-k>0){fl+=Math.max(-140,d[i-k]);n++}}if(b-fl/n<13+roarT*7)continue;const a=d[i-1],c=d[i+1],p=.5*(a-c)/(a-2*b+c);pk.push([b,(i+p)*bw]);if(b>hi)hi=b}
+  let fl=0,n=0;for(let i=(120/bw|0);i<4000/bw;i+=13){fl+=Math.max(-160,d[i]);n++}roarT=clamp((fl/n+97)/34,0,1);
+  pk.sort((a,b)=>b[0]-a[0]);slots.forEach(q=>{q.t=0;q.u=0});const loudest=pk.length?clamp((pk[0][0]+80)/52,0,1)**1.6:0;
+  for(const [b,f] of pk.slice(0,8)){if(b<hi-38)break;const v=clamp((b+80)/52,0,1)**1.6;let best=null,bd=.07;for(const q of slots){const e=Math.abs(lg(f/q.f));if(!q.u&&q.v>.02&&e<bd){bd=e;best=q}}
+   if(!best){best=slots.filter(q=>!q.u).sort((a,b)=>a.v-b.v)[0];best.f=f;best.v=0}best.u=1;best.tf=f;best.t=v*(v/(loudest||1))**1.1}}
+ else if(!A){roarT=0}
+ heard=0;for(const q of slots){q.v+=(q.t-q.v)*Math.min(1,dt*(q.t>q.v?9:4.5));q.f*=(q.tf/q.f)**Math.min(1,dt*10);if(q.v>heard)heard=q.v}roar+=(roarT-roar)*Math.min(1,dt*3)}
+const lead=()=>slots.reduce((a,b)=>b.v>a.v?b:a);
+/* line figures (orbit, knot) follow the layers, or the bowl while it sings or rings */
+let shown='layers',figA=1;
+const ringing=now=>now-hitAt<MATS[S.bowl.mat].p[0][2]*clamp((256/bowlHz())**.45,.45,1.7)*.6;
+const bowlParts=()=>{const m=MATS[S.bowl.mat];return m.p.map(([r,l],i)=>({hz:bowlHz()*r,vol:l,on:true,wave:'sine',c:`color-mix(in oklab,${m.c} ${90-i*18}%,#c3e3a1)`}))};
+const mix=()=>shown==='bowl'?bowlParts():S.layers.filter(l=>l.on&&l.vol>0);
+const colr=l=>l.c||COL[S.layers.indexOf(l)]||COL[0];
+
+/* ---------- visuals ---------- */
+const glc=$('#gl'),cv=$('#cv'),c2=cv.getContext('2d'),gl=glc.getContext('webgl',{premultipliedAlpha:false});let U=null;
+if(gl){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();
+ gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
+ gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform float K[8],M[8],P,Q,X,T,H,R,Z,F;float h;vec2 g,u;
+ void fold(float n,float s){for(int i=0;i<8;i++){if(M[i]*s<.002)continue;float b=.74+.26*sin(T*(.5+.13*float(i))+float(i)*2.);
+  for(int j=0;j<8;j++){if(float(j)>=n)break;float a=3.14159265*float(j)/n+T*.02;vec2 d=vec2(cos(a),sin(a));float q=K[i]*dot(d,u),w=s*M[i]*b/sqrt(n);h+=w*cos(q);g-=w*K[i]*sin(q)*d;}}}
+ void wav(vec2 d,float k,float w,float t){float q=k*dot(d,u)+t;h+=w*cos(q);g-=w*k*sin(q)*d;}
+ void main(){float r=length(v);u=v*Z;if(r>1.&&F<.5){gl_FragColor=vec4(.016,.145,.172,1.);return;}
+ h=0.;g=vec2(0.);fold(P,1.-X);if(X>.002)fold(Q,X);
+ wav(vec2(.8,.6),3.1,.022,T*.5);wav(vec2(-.45,.89),4.3,.016,T*.37);
+ if(R>.01){float z=R*.1;wav(vec2(.96,.28),31.,z,T*3.1);wav(vec2(-.7,.71),37.,z,T*2.7);wav(vec2(.2,-.98),43.,z,T*3.7);wav(vec2(-.93,-.36),53.,z*.8,T*4.1);wav(vec2(.55,.83),61.,z*.7,T*3.3);}
+ float e=exp(-H*1.1)*step(0.,H);if(e>.004){float th=atan(v.y,v.x),q=34.*(1.-r)-H*15.,w=e*.5*(.45+.55*cos(4.*th))*smoothstep(0.,.25,H*.6-(1.-r)+.35);h+=w*sin(q);g+=w*34.*cos(q)*(-v/max(r,.01));}
+ vec3 nrm=normalize(vec3(-g*.085,1.)),L=normalize(vec3(-.55,.7,.62));float df=dot(nrm,L),sp=pow(max(dot(reflect(-L,nrm),vec3(0.,0.,1.)),0.),22.);
+ vec3 c=mix(vec3(.01,.13,.21),vec3(.05,.46,.44),smoothstep(-.05,1.,df));c=mix(c,vec3(.45,.78,.55),smoothstep(.3,1.7,h)*.7);
+ float lv=0.;for(int i=0;i<8;i++)lv+=M[i];float cr=1.-smoothstep(0.,.09,abs(h)/(.04+length(g)*.12));c+=vec3(.03,.16,.13)*cr*min(1.,lv*2.);
+ c=mix(c,vec3(.015,.16,.3),smoothstep(.1,1.3,-h)*.6);c+=vec3(.82,.97,.86)*sp*.75;
+ vec2 m=v-vec2(-.36,.44)+g*.035;c+=vec3(.2,.4,.34)*exp(-7.*dot(m,m))*.42;
+ float sd=smoothstep(.72,1.1,length(v-vec2(.08,-.1)));c*=1.-.55*sd;gl_FragColor=vec4(c,1.);}`));
+ gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ if(gl.getProgramParameter(p,gl.LINK_STATUS)){U={};for(const k of ['K','M'])U[k]=gl.getUniformLocation(p,k+'[0]');for(const k of 'PQXTHRZF')U[k]=gl.getUniformLocation(p,k)}}
+/* in full screen the whole bowl fits the shorter side at 100%, whatever the resolution, and the first view sits a little further back */
+const zoomZ=()=>Math.hypot(innerWidth,innerHeight)/Math.min(innerWidth,innerHeight)/(S.zm[S.view]||1);
+let W=0;const fit=()=>{const e=$('#vessel'),dp=Math.min(2,devicePixelRatio||1);let w;if(FS){const a=innerWidth,b=innerHeight,c=S.view==='water'||S.view==='sand'?Math.hypot(a,b):Math.min(a,b)*.84;e.style.setProperty('--fs',c+'px');w=Math.round(c*dp)}else w=Math.round(e.clientWidth*.78*dp);
+ W=Math.min(w,FS?1700:1100);cv.width=cv.height=W;glc.width=glc.height=Math.min(w,FS?1000:720);gl?.viewport(0,0,glc.width,glc.height)};
+let T=0,last=0,fA=3,fB=3,fX=0,fW=0;
+const ro=new ResizeObserver(fit);ro.observe($('#vessel'));
+/* the loudest partial picks the symmetry; half a semitone of slack keeps C from flickering */
+const foldOf=f=>3+Math.floor((((lg(f/256)+1/24)%1+1)%1)*5.999);
+function water(now,dt){const tot=slots.reduce((a,q)=>a+q.v,0),q=lead(),want=heard>.04?foldOf(q.f):fB;
+ if(want!==fB&&fX===0){fW+=dt;if(fW>.12||heard<.1){fA=fB;fB=want;fX=.001;fW=0}}else if(want===fB)fW=0;
+ if(fX>0){fX+=dt*1.5;if(fX>=1){fX=0;fA=fB}}
+ const e=fX*fX*(3-2*fX);gl.uniform1fv(U.K,slots.map(q=>clamp(24*(q.f/256)**.62,4,110)));gl.uniform1fv(U.M,slots.map(q=>q.v/Math.sqrt(Math.max(tot,.5))*.95));
+ gl.uniform1f(U.P,fA);gl.uniform1f(U.Q,fB);gl.uniform1f(U.X,e);gl.uniform1f(U.T,T);gl.uniform1f(U.R,roar);gl.uniform1f(U.Z,FS?zoomZ():1);gl.uniform1f(U.F,FS?1:0);gl.uniform1f(U.H,S.calm?99:now-hitAt);gl.drawArrays(gl.TRIANGLES,0,3)}
+/* sand: a square plate shaken at its centre; every even mode answers by how near its resonance is */
+let G=96,cosT=[],sandN=11000,plZ=0;const MO=15,GA=Math.PI*(3-Math.sqrt(5)),NP=26000,px=new Float32Array(NP),py=new Float32Array(NP),hx=new Float32Array(NP),hy=new Float32Array(NP);let fld=new Float32Array(G*G),fKey='';
+const bed=n=>{const was=bed.n||0;sandN=n;for(let i=0;i<n;i++){const r=Math.sqrt((i+.5)/n)*.497,a=i*GA;hx[i]=.5+r*Math.cos(a)+(Math.random()-.5)*.006;hy[i]=.5+r*Math.sin(a)+(Math.random()-.5)*.006;if(i>=was){px[i]=hx[i];py[i]=hy[i]}}bed.n=n};bed(11000);
+const plateZoom=z=>{if(z===plZ)return;plZ=z;G=z>1.1?300:96;cosT=Array.from({length:MO},(_,m)=>Float32Array.from({length:G},(_,x)=>Math.cos(2*m*Math.PI*((x/(G-1)-.5)*.84*z+.5))));fKey='?'};plateZoom(1);
+function plate(){const want=FS?26000:11000;if(want!==sandN)bed(want);plateZoom(FS?Math.round(zoomZ()*50)/50:1);const ls=slots.filter(q=>q.v>.05),key=ls.map(q=>Math.round(lg(q.f)*160)+'/'+q.v.toFixed(1)).join();if(key===fKey)return;fKey=key;fld=new Float32Array(G*G);if(!ls.length)return;
+ for(const l of ls){const lam=Math.min(680,44*(l.f/256)**.85),f=new Float32Array(G*G);let q=0;
+  for(let m=0;m<MO;m++){const row=new Float32Array(G);for(let n=0;n<MO;n++){if(!m&&!n)continue;const d=4*(m*m+n*n)-lam,w=d/(d*d+14)*((m+n)%2?-1:1)*(m&&n?2:1);for(let x=0;x<G;x++)row[x]+=w*cosT[n][x]}for(let y=0;y<G;y++){const c=cosT[m][y];for(let x=0;x<G;x++)f[y*G+x]+=c*row[x]}}
+  for(const v of f)q+=v*v;q=l.v/Math.sqrt(q/f.length||1);for(let i=0;i<f.length;i++)fld[i]+=f[i]*q}
+ let q=0;for(const v of fld)q+=v*v;q=1/Math.sqrt(q/fld.length||1);for(let i=0;i<fld.length;i++)fld[i]=Math.abs(fld[i]*q)}
+function stepSand(dt){if(heard<.06&&roar<.06){const e=Math.min(1,dt*1.5);for(let i=0;i<sandN;i++){px[i]+=(hx[i]-px[i])*e;py[i]+=(hy[i]-py[i])*e}return}
+ const k=dt*60*.027*(.3+heard)/Math.max(1,plZ),z=roar*.0035+(FS?.0009:0);for(let i=0;i<sandN;i++){const f=fld[(py[i]*(G-1)|0)*G+(px[i]*(G-1)|0)],s=Math.min(1.3,f)*k+z;let x=px[i]+(Math.random()-.5)*s,y=py[i]+(Math.random()-.5)*s;if((x-.5)**2+(y-.5)**2>.249||f>1.5&&Math.random()<.004){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*.495;x=.5+r*Math.cos(a);y=.5+r*Math.sin(a)}px[i]=x;py[i]=y}}
+const frac=r=>{let b=[1,1],e=9;for(let q=1;q<=9;q++){const p=Math.max(1,Math.round(r*q)),d=Math.abs(p/q-r)+q*.0015;if(p<=24&&d<e){e=d;b=[p,q]}}return b};
+const ground=(c,W,a,b)=>{if(FS&&c===c2){c.clearRect(0,0,W,W);return}const g=c.createRadialGradient(W*.4,W*.34,0,W/2,W/2,W*.62);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,W,W)};
+/* orbit as points in a unit disc, y up: tones are arms turning at their own speed while the swing dies away */
+function orbitPts(ls,T,turns,cap=40000,end=.08){const by=ls.slice().sort((a,b)=>a.hz-b.hz),f0=by[0].hz,tot=by.reduce((a,l)=>a+l.vol,0),fm=by.at(-1).hz/f0,n=Math.min(cap,Math.ceil(turns*Math.max(110,fm*64))),o=[];
+ for(let i=0;i<=n;i++){const t=i/n*turns,dk=1-(1-end)*i/n;let x=0,y=0;by.forEach((l,k)=>{const a=TAU*((t*l.hz/f0)%1)*(k%2?-1:1)+T*.12*k,v=l.vol/tot*dk;x+=v*Math.cos(a);y+=v*Math.sin(a)});o.push([x,y])}return o}
+let orbR=0;
+function drawOrbit(c,W,ls,T,turns,amp=1,live){const p=orbitPts(ls,T,turns,24000),seg=6,m=Math.ceil(p.length/seg);let mx=.05;for(const q of p)mx=Math.max(mx,Math.hypot(q[0],q[1]));if(live)mx=orbR=orbR?orbR+(mx-orbR)*.06:mx;const sc=W*.46*amp/mx;c.save();c.translate(W/2,W/2);c.rotate(T*.05);c.lineWidth=Math.max(1,W/620);c.lineJoin='round';c.globalAlpha*=.62;
+ for(let s=0;s<seg;s++){c.beginPath();c.strokeStyle=['#4db89f','#5cb7d8','#a2d995','#489fc7','#72dcbe','#c3e3a1'][s];for(let i=s*m;i<=Math.min(p.length-1,(s+1)*m);i++)c.lineTo(p[i][0]*sc,-p[i][1]*sc);c.stroke()}c.restore()}
+const seedWaves=()=>slots.filter(q=>q.v>.03).map(q=>({f:q.f,v:q.v}));
+const seedV=(ws,T,r,a=1)=>{let h=0,t=0;ws.forEach((w,k)=>{h+=w.v*Math.sin(Math.min(46,9*(w.f/256)**.6)*r-T*(1+.2*k));t+=w.v});return .5+.5*a*(t?h/t:0)};
+function drawSeeds(c,W,ws,T,a,n=900){const u=Math.sqrt(900/n);for(let i=1;i<n;i++){const r=Math.sqrt(i/n),b=i*GA+T*.03,v=seedV(ws,T,r,a),z=W*(.0035+.0135*v*(.45+.55*r))*u;c.fillStyle=`rgb(${40+165*v|0},${120+115*v|0},${135+25*v|0})`;c.beginPath();c.arc(W/2+r*W*.475*Math.cos(b),W/2+r*W*.475*Math.sin(b),z,0,TAU);c.fill()}}
+let prevW=null;
+const DRAW={
+sand(dt){plate();stepSand(dt);ground(c2,W,'#0f5a5c','#042a33');c2.fillStyle='#e4ecc8';const z=FS?1.9*W/parseFloat($('#vessel').style.getPropertyValue('--fs')):Math.max(1.2,W/400);for(let i=0;i<sandN;i++)c2.fillRect(px[i]*W,py[i]*W,z,z)},
+orbit(){ground(c2,W,'#0b4650','#03222b');const ls=mix();if(!ls.length)return;c2.globalAlpha=figA;drawOrbit(c2,W,ls,T,S.trn,.9+.1*act,true);c2.globalAlpha=1},
+knot(){ground(c2,W,'#0b4a4c','#03232b');const ls=mix();if(!ls.length)return;const s=ls.slice().sort((a,b)=>a.hz-b.hz),prs=s.length>1?s.slice(1,7).map(l=>frac(l.hz/s[0].hz)):[frac(s[0].hz/256*1.5)],ca=Math.cos(.95),sa=Math.sin(.95),parts=[];
+ prs.forEach(([p,q],k)=>{const n=Math.min(700,70*Math.max(p,q)),col=colr(s[Math.min(k+1,s.length-1)]);let o;for(let i=0;i<=n;i++){const t=TAU*i/n,r=1+(.40-.05*k)*Math.cos(p*t+T*.25),x=r*Math.cos(q*t+T*.08),y=r*Math.sin(q*t+T*.08),z=(.40-.05*k)*Math.sin(p*t+T*.25),Y=y*ca-z*sa,Z=y*sa+z*ca,f=2.9/(3.6-Z),P=[W/2+x*f*W*.37,W/2+Y*f*W*.37,Z];if(o)parts.push([o,P,col]);o=P}});
+ parts.sort((a,b)=>a[0][2]-b[0][2]);for(const [a,b,c] of parts){const d=clamp((a[2]+1.3)/2.6,0,1),w=W*(.006+.011*d);c2.globalAlpha=figA;c2.lineCap='butt';c2.strokeStyle='#03232b';c2.lineWidth=w*1.8;c2.beginPath();c2.moveTo(a[0],a[1]);c2.lineTo(b[0],b[1]);c2.stroke();c2.lineCap='round';c2.strokeStyle=`color-mix(in oklab,${c} ${30+70*d|0}%,#07353e)`;c2.lineWidth=w;c2.beginPath();c2.moveTo(a[0],a[1]);c2.lineTo(b[0],b[1]);c2.stroke()}c2.globalAlpha=1},
+seeds(){ground(c2,W,'#0c4f4b','#03262c');drawSeeds(c2,W,seedWaves(),T,Math.min(1,heard*1.6))},
+wave(){ground(c2,W,'#0b4650','#03222b');const ls=mix();if(!ls.length)return;const f0=Math.min(...ls.map(l=>l.hz)),F={sine:p=>Math.sin(TAU*p),triangle:p=>1-4*Math.abs(((p+.25)%1+1)%1-.5),square:p=>((p%1)+1)%1<.5?1:-1,sawtooth:p=>2*(((p%1)+1)%1)-1,pulse:p=>((p%1)+1)%1<.2?1:-.25};
+ const line=(fn,y,c,w)=>{c2.strokeStyle=c;c2.lineWidth=w*W/420;c2.lineJoin='round';c2.beginPath();for(let x=0;x<=W;x+=1.5)c2.lineTo(x,y-fn(x/W));c2.stroke()};
+ const g=W*.42/ls.length;c2.globalAlpha=figA;ls.forEach((l,k)=>line(t=>F[l.wave](t*3*l.hz/f0-T*.12*l.hz/f0)*l.vol*g*.42*act,W*.14+g*(k+.5),colr(l),2));c2.globalAlpha=1;
+ let fn=()=>0;if(A&&A.x.state==='running'){A.eye.getFloatTimeDomainData(A.buf);const b=A.buf,sr=A.x.sampleRate,n=Math.min(8000,3/f0*sr|0),sp=Math.min(8000,2/f0*sr|0),N=48;let pk=0;for(let i=0;i<n+sp;i+=3)pk=Math.max(pk,Math.abs(b[i]));
+  if(pk>1e-4){let off=0,be=1e9;if(prevW)for(let o=0;o<sp;o+=Math.max(1,sp/240|0)){let e=0;for(let i=0;i<N;i++)e+=(b[o+(i/N*n|0)]/pk-prevW[i])**2;if(e<be){be=e;off=o}}prevW=Array.from({length:N},(_,i)=>b[off+(i/N*n|0)]/pk);const am=W*.13*clamp((20*Math.log10(pk)+66)/44,0,1);fn=t=>b[off+(t*n|0)]/pk*am}}
+ line(fn,W*.74,'#f0fbf4',3.2)}};
+let mal=0;
+let DOZE=false; // the phone app stops drawing while its window is away; the sound carries on
+function frame(now){requestAnimationFrame(frame);if(DOZE)return;now/=1000;const dt=Math.min(.05,Math.max(0,now-last));last=now;listen(now,dt);breathe(dt);
+ const bowl=singV||!playing&&ringing(now),on=playing||bowl;act+=((on?1:0)-act)*Math.min(1,dt*2);if(!S.calm)T+=dt*(.12+.88*act);
+ const want=bowl?'bowl':'layers';if(want!==shown){figA-=dt*3;if(figA<=0){figA=0;shown=want}}else figA=Math.min(1,figA+dt*1.8);
+ if(singV){mal+=dt*S.bowl.spd*360;$('#mal').style.transform=`rotate(${mal%360}deg)`}
+ const w=S.view==='water'&&U;glc.style.display=w?'block':'none';cv.style.display=w?'none':'block';w?water(now,dt):(DRAW[S.view]||DRAW.seeds)(dt)}
+
+/* ---------- export ---------- */
+let EX=null,saver=null;if(NAT)saver={save:async({filename,data})=>{const u8=new Uint8Array(data instanceof Blob?await data.arrayBuffer():new TextEncoder().encode(data));let t='';for(let i=0;i<u8.length;i+=32768)t+=String.fromCharCode(...u8.subarray(i,i+32768));if(!NAT.save(filename,btoa(t)))throw {code:'unavailable'}}};
+/* outside Claude (the Windows app, the Docker page) the browser saves files itself */
+const LOOSE=!NAT&&!window.claude;if(LOOSE)saver={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}};
+window.claude?.use?.('downloads').then(d=>{saver=d;if($('#export').open)drawExport()}).catch(()=>{});
+/* sizes below are in table radii. The track starts at the centre, where a clear from the outside leaves the ball */
+const ballR=()=>S.table.ball/(S.table.d*5),seedMax=()=>clamp(Math.floor((1.7*.93/(2.9*ballR()))**2/10)*10,100,500);
+/* how many turns until the figure closes, which sets how far apart its nested lines fall */
+function closeAt(ls){const f=Math.min(...ls.map(l=>l.hz));let b=1,e=9;for(let q=1;q<=16;q++){const d=Math.max(...ls.map(l=>Math.abs(l.hz/f*q-Math.round(l.hz/f*q))))+q*.012;if(d<e-1e-9){e=d;b=q}}return b}
+/* The ball begins at the centre, so it first rides a few loose turns of the same figure out to full size. Then it draws
+   the real pattern from the largest ring inward: the loose turns are buried and the fine detail lands on top */
+const closes=ls=>{const f=Math.min(...ls.map(l=>l.hz)),q=closeAt(ls);return ls.every(l=>Math.abs(l.hz/f*q-Math.round(l.hz/f*q))<.02)};
+function orbitTrack(){const by=EX.ls.slice().sort((a,b)=>a.hz-b.hz),f0=by[0].hz,tot=by.reduce((a,l)=>a+l.vol,0),per=Math.max(110,by.at(-1).hz/f0*64),q=clamp(closeAt(EX.ls),1,3),turns=S.trn,stop=ballR()*.5,
+ at=(t,k)=>{let x=0,y=0;by.forEach((l,i)=>{const a=TAU*((t*l.hz/f0)%1)*(i%2?-1:1)+EX.T*.12*i,v=l.vol/tot*k;x+=v*Math.cos(a);y+=v*Math.sin(a)});return [x,y]},o=[[0,0]],n0=Math.ceil(q*per),n1=Math.min(60000,Math.ceil(turns*per));
+ for(let i=1;i<=n0;i++){const u=i/n0;if(u>stop)o.push(at((u-1)*q,u))}
+ for(let i=1;i<=n1;i++){const k=1-i/n1;if(k<stop)break;o.push(at(i/n1*turns,k))}
+ return o}
+/* sunflower spirals are the curves angle = c + k r². Their arms are evenly spaced, so every one can run
+   cleanly between an inner ring and the rim; a small coil fills the eye where they would crowd together */
+function seedTrack(){const n=Math.min(S.ex.seeds,seedMax()),b=ballR(),R=.93,beads=S.ex.style==='beads',out=[[0,0]],FIB=[5,8,13,21,34,55];let th=0;
+ const put=(r,a)=>{out.push([r*Math.cos(a),r*Math.sin(a)]);th=a},ring=(r,d)=>{const s=Math.max(1,Math.ceil(Math.abs(d)/.05)),a=th;for(let i=1;i<=s;i++)put(r,a+d*i/s)};
+ const fi=FIB.reduce((m,f,i)=>Math.abs(f-1.3*Math.sqrt(n))<Math.abs(FIB[m]-1.3*Math.sqrt(n))?i:m,0),fam=beads?[FIB[fi]]:[FIB[fi],FIB[Math.min(5,fi+1)]];
+ const space=1.7*R/Math.sqrt(n),big=Math.max(b*1.7,space/2-b*1.1),small=b*1.7,rin=Math.max(...fam)*(beads?b*2.9:b*2.3)/TAU;
+ const coil=S.ex.coil/(S.table.d*5),rev=Math.max(1,Math.round(rin/coil));for(let i=1,s=rev*60;i<=s;i++)put(rin*i/s,TAU*rev*i/s);ring(rin,TAU);
+ let inside=true,rimmed=false;
+ for(const F of fam){let dl=(F*GA)%TAU;if(dl>Math.PI)dl-=TAU;const k=dl*n/(F*R*R),c=j=>j*GA-dl*j/F,seedsOn={};
+  for(let j=1;j<=F;j++){const a=((c(j)%TAU)+TAU)%TAU,q=Math.round(a/TAU*F)%F;seedsOn[q]=[];for(let i=j;i<=n;i+=F)seedsOn[q].push(Math.sqrt(i/n)*R)}
+  const ang=(q,r)=>TAU*q/F+k*(beads&&r>R?R*R:r*r),r0=inside?rin:1,q0=Math.round((th-ang(0,r0))/TAU*F);
+  for(let m=0;m<F;m++){const q=q0+m,from=inside?rin:1,to=inside?1:rin;let d=ang(q,from)-th;d-=TAU*Math.round(d/TAU);if(m)d=((d%TAU)+TAU)%TAU;ring(from,d);
+   const stops=beads?seedsOn[((q%F)+F)%F].map(r=>[r,small+(big-small)*seedV(EX.ws,EX.T,r/R,1)]).filter(([r,z])=>r-z>rin+b*1.6):[];if(!inside)stops.reverse();
+   const sg=inside?1:-1,run=(a,z)=>{const s=Math.max(1,Math.ceil(Math.abs(z-a)/.02));for(let i=1;i<=s;i++){const r=a+(z-a)*i/s;put(r,ang(q,r))}};let at=from;
+   for(const [r,z] of stops){/* walk to the bead's near side, circle it once and a half, leave from the far side */
+    const cx=r*Math.cos(ang(q,r)),cy=r*Math.sin(ang(q,r)),side=g=>{let lo=0,hi=z*1.2;for(let i=0;i<24;i++){const m=(lo+hi)/2,R2=r+g*m,a=ang(q,R2);Math.hypot(R2*Math.cos(a)-cx,R2*Math.sin(a)-cy)<z?lo=m:hi=m}return r+g*lo},rA=side(-sg),rB=side(sg),aA=Math.atan2(rA*Math.sin(ang(q,rA))-cy,rA*Math.cos(ang(q,rA))-cx),aB=Math.atan2(rB*Math.sin(ang(q,rB))-cy,rB*Math.cos(ang(q,rB))-cx);
+    run(at,rA);const sw=TAU+((aB-aA)%TAU+TAU)%TAU,st=Math.ceil(sw/.22);for(let i=1;i<=st;i++){const a=aA+sw*i/st;out.push([cx+z*Math.cos(a),cy+z*Math.sin(a)])}at=rB}
+   run(at,to);inside=!inside;if(!inside&&!rimmed){ring(1,TAU);rimmed=true}}}
+ return out}
+/* .thr: "theta rho" per line, theta in running radians, clockwise from the top, rho 0 at the centre and 1 at the edge */
+function toThr(pts,title){let mx=0;for(const p of pts)mx=Math.max(mx,Math.hypot(p[0],p[1]));const P=pts.map(p=>[p[0]/mx,p[1]/mx]);
+ let th=0,o=[];const pol=(p,ref)=>{const r=Math.hypot(...p);if(r<.002)return [ref,0];let a=Math.atan2(p[0],p[1]);a+=TAU*Math.round((ref-a)/TAU);return [a,Math.min(1,r)]},xy=(t,r)=>[r*Math.sin(t),r*Math.cos(t)];
+ const go=(a,b,A0,dep)=>{const B=pol(b,A0[0]),m=xy((A0[0]+B[0])/2,(A0[1]+B[1])/2),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(dep<9&&Math.hypot(m[0]-c[0],m[1]-c[1])>.0025){const M=go(a,c,A0,dep+1);return go(c,b,M,dep+1)}o.push(B);return B};
+ const first=P[0],r0=Math.hypot(...first);let cur=r0<.002?[((Math.atan2(P[1][0],P[1][1])%TAU)+TAU)%TAU,0]:[((Math.atan2(first[0],first[1])%TAU)+TAU)%TAU,Math.min(1,r0)];o.push(cur);for(let i=1;i<P.length;i++)cur=go(P[i-1],P[i],cur,0);
+ const k=[o[0]];let a=0;for(let i=2;i<o.length;i++){let ok=i-a<24;for(let j=a+1;ok&&j<i;j++){const A0=o[a],B=o[i],dt=B[0]-A0[0],dr=B[1]-A0[1],den=dt*dt+dr*dr||1,u=clamp(((o[j][0]-A0[0])*dt+(o[j][1]-A0[1])*dr)/den,0,1),q=xy(A0[0]+dt*u,A0[1]+dr*u),z=xy(...o[j]);if(Math.hypot(q[0]-z[0],q[1]-z[1])>.0008)ok=false}if(!ok){k.push(o[i-1]);a=i-1}}k.push(o.at(-1));
+ return `# ${title}\n# Made with Tarn. theta (radians) rho (0 to 1)\n`+k.map(p=>p[0].toFixed(5)+' '+p[1].toFixed(5)).join('\n')+'\n'}
+/* the preview reads the finished file back, moving the way a table does between lines */
+function readThr(t){const k=t.split('\n').filter(l=>l&&l[0]!=='#').map(l=>l.split(' ').map(Number)),o=[];let len=0;k.forEach((b,i)=>{const a=k[i-1]||b,n=Math.max(1,Math.ceil(Math.abs(b[0]-a[0])/.04));for(let j=1;j<=n;j++){const u=j/n,th=a[0]+(b[0]-a[0])*u,r=a[1]+(b[1]-a[1])*u,p=[r*Math.sin(th),r*Math.cos(th)];if(o.length)len+=Math.hypot(p[0]-o.at(-1)[0],p[1]-o.at(-1)[1]);o.push(p)}});return {p:o,len,lines:k.length}}
+function drawSand(c,W,p){ground(c,W,'#dfe6cf','#a9c0ac');const R=W*.485,X=q=>W/2+q[0]*R,Y=q=>W/2-q[1]*R,w=W*.97*S.table.ball/(S.table.d*10)*.8;c.lineCap=c.lineJoin='round';
+ for(let i=0;i<p.length-1;i+=36){const j=Math.min(p.length-1,i+36);for(const [dx,col,lw] of [[.55,'#eef4e0',1],[-.55,'#6f9284',1],[0,'#9db7a3',.75]]){c.strokeStyle=col;c.lineWidth=w*lw;c.lineCap=dx?'butt':'round';c.beginPath();for(let q=i;q<=j;q++)c.lineTo(X(p[q])+dx*w*.55,Y(p[q])+dx*w*.55);c.stroke()}}
+ const e=p.at(-1);c.fillStyle='#28484a';c.beginPath();c.arc(X(e),Y(e),w*1.5,0,TAU);c.fill();c.fillStyle='#eaf6f0';c.beginPath();c.arc(X(e)-w*.4,Y(e)-w*.4,w*.5,0,TAU);c.fill()}
+function openExport(){const ls=clone(mix().map(l=>({hz:l.hz,vol:l.vol,on:true})));if(!ls.length&&S.view!=='vortex')return toast('Unmute a layer first');const bowl=shown==='bowl',ws=seedWaves();
+ EX={view:S.view,ls,T,ws:ws.length&&heard>.08?ws:ls.map(l=>({f:l.hz,v:l.vol})),a:1,name:(bowl?[S.bowl.mat,fmt(bowlHz())]:ls.map(l=>fmt(l.hz))).join('-').replace(/\./g,'_')};drawExport();$('#export').showModal();preview()}
+const xfile=e=>EX.view==='vortex'?`tarn-vortex-${S.vx.n}x${S.vx.m}.${e}`:`tarn-${EX.view}-${EX.name}.${e}`;
+function drawExport(){if(!EX)return;const x=S.ex,o=EX.view==='orbit',vo=EX.view==='vortex',v=S.vx,t=x.fmt==='thr';
+ $('#export').innerHTML=`<h2>Export ${EX.view}</h2><div id="xg"><canvas id="pv" width="720" height="720" role="img" aria-label="Preview of the export" class="${t?'round':''}"></canvas><div>${seg('xfmt',{png:'Image, .png',thr:'Sand table, .thr'},x.fmt)}
+ ${o?`<div class="gap">${rng('turns','Turns',S.trn,6,240,1,S.trn)}</div>`:''}${vo?`<div class="gap">${rng('vxn','Points',VN.indexOf(v.n),0,10,1,v.n)}${rng('vxm','Times',v.m,2,60,1,'×'+v.m)}${nest(v.n)?rng('vxr','Rings',v.r,1,40,1,v.r):''}</div>`:''}${t?(o||vo?'':`<span class="lab">Line</span>${seg('xstyle',{beads:'Beads',spirals:'Spirals'},x.style)}${rng('seeds','Seeds',Math.min(x.seeds,seedMax()),60,seedMax(),10,Math.min(x.seeds,seedMax()))}${rng('coil','Coil',x.coil,3,16,.5,x.coil+' mm')}`):`<span class="lab">Background</span>${seg('xbg',{lake:'Lake',none:'Transparent'},x.bg)}<span class="lab">Size in pixels</span>${seg('xsize',[['1080','1080'],['2048','2048'],['4096','4096']],x.size)}`}
+ <p class="soft gap" id="xi"></p><button class="go" data-act="xsave" ${saver?'':'disabled style="opacity:.5"'}>${t?'Download track':'Download image'}</button>${saver?'':'<p class="soft gap">Saving is not available in this view. Open the page on claude.ai while signed in.</p>'}<button style="width:100%;margin-top:6px;color:var(--fog)" data-act="close">Close</button></div></div>`}
+function paintPng(c,W){if(EX.view==='vortex'){if(S.ex.bg==='lake')ground(c,W,'#0b4650','#03222b');drawVortex(c,W,0,1);return}if(S.ex.bg==='lake')ground(c,W,EX.view==='orbit'?'#0b4650':'#0c4f4b',EX.view==='orbit'?'#03222b':'#03262c');EX.view==='orbit'?drawOrbit(c,W,EX.ls,EX.T,S.trn):drawSeeds(c,W,EX.ws,EX.T,1)}
+const thrText=()=>toThr(EX.view==='orbit'?orbitTrack():EX.view==='vortex'?vortexTrack():seedTrack(),EX.view==='vortex'?`Tarn vortex, ${S.vx.n} points, times ${S.vx.m}`:`Tarn ${EX.view}, ${EX.name.replace(/-/g,' ').replace(/_/g,'.')} Hz`);
+let pvT;function preview(){cancelAnimationFrame(pvT);pvT=requestAnimationFrame(()=>{const c=$('#pv');if(!c||!EX)return;const x=c.getContext('2d');x.clearRect(0,0,720,720);if(S.ex.fmt==='thr'){const r=readThr(EX.thr=thrText());drawSand(x,720,r.p);$('#xi').textContent=`Starts at the centre${EX.view==='orbit'||EX.view==='vortex'&&nest(S.vx.n)&&S.vx.r>1?', moves out, then draws from the largest ring inward. It':' and'} runs about ${Math.round(r.len*S.table.d/200)} m. Drawn to scale for a ${S.table.ball} mm ball on a ${S.table.d} cm table.${EX.view==='orbit'&&closes(EX.ls)?` Neighbouring lines sit about ${num(Math.round(closeAt(EX.ls)/S.trn*S.table.d*50)/10)} mm apart at the edge.`:''}${NAT||LOOSE?'':' Downloads as a .zip with the .thr inside.'}`}else{paintPng(x,720);$('#xi').textContent=xfile('png')}})}
+const crcT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(name,text){const e=new TextEncoder(),n=e.encode(name),d=e.encode(text);let c=~0;for(const b of d)c=crcT[(c^b)&255]^(c>>>8);c=~c>>>0;const now=new Date(),tm=now.getHours()<<11|now.getMinutes()<<5|now.getSeconds()>>1,dy=(now.getFullYear()-1980)<<9|(now.getMonth()+1)<<5|now.getDate();
+ const rec=(cen)=>{const h=new DataView(new ArrayBuffer(cen?46:30));let o=0;const w2=v=>{h.setUint16(o,v,true);o+=2},w4=v=>{h.setUint32(o,v,true);o+=4};w4(cen?0x02014b50:0x04034b50);if(cen)w2(20);w2(20);w2(0);w2(0);w2(tm);w2(dy);w4(c);w4(d.length);w4(d.length);w2(n.length);w2(0);if(cen){w2(0);w2(0);w2(0);w4(0);w4(0)}return new Uint8Array(h.buffer)};
+ const L=rec(false),C=rec(true),E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,1,true);E.setUint16(10,1,true);E.setUint32(12,C.length+n.length,true);E.setUint32(16,L.length+n.length+d.length,true);return new Blob([L,n,d,C,n,E.buffer])}
+async function xsave(){if(!saver)return;try{if(S.ex.fmt==='thr')await saver.save(NAT||LOOSE?{filename:xfile('thr'),data:thrText()}:{filename:xfile('zip'),data:zip(xfile('thr'),thrText())});else{const n=+S.ex.size,c=document.createElement('canvas');c.width=c.height=n;paintPng(c.getContext('2d'),n);await saver.save({filename:xfile('png'),data:await new Promise(r=>c.toBlob(r,'image/png'))})}toast(NAT?'Saved to Downloads, in the Tarn folder':LOOSE?'Saved to your downloads':'Saved')}
+ catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app cannot save files. Open the page in a browser.':'That did not save. Try again in a moment.')}}
+for(const [a,k] of [['xfmt','fmt'],['xstyle','style'],['xbg','bg'],['xsize','size']])ACT[a]=v=>{S.ex[k]=v;drawExport();preview();keep()};ACT.xsave=xsave;Object.assign(ACT,{upcheck,upget,upopen});
+/* what each preset and journey is for, and what each number says at each stage */
+const AIM={"Schumann cycle":"A grounding meditation. Both tones pulse at 7.83 Hz, the Earth's own rhythm, turning in opposite directions to draw both sides of the mind toward balance.",
+"Theta six":"A simple doorway into deep meditation. The 6 Hz beat aims for theta, the dreamy, inward state between waking and sleep.",
+"Frequency sandwich":"Stillness with an open heart. 432 Hz gives a natural, settled base, 528 Hz adds warmth and love, and the 3 Hz beat draws you deep beneath them.",
+"Oracle room":"Recreates the sounding chamber of an ancient temple. These low tones aim to quiet the thinking mind and carry you toward trance, as chanting there once did.",
+"Temple 111":"A ceremonial hum. 111 Hz is the tone linked with ancient stone chambers, meant to soften thought and open a prayerful, timeless mood.",
+"Om theta":"The sound of Om with a 6 Hz beat. 136.1 Hz aims to centre you in the heart while theta turns your attention inward.",
+"Open sitting":"For resting in open awareness. The 6 Hz beat aims to loosen the grip of thought so whatever arises can pass.",
+"Mantra":"A steady companion for a repeated word or prayer. At 7.5 Hz it sits where calm alertness meets theta, keeping you gentle and awake.",
+"Yoga nidra":"For lying down and travelling through the body. The 4 Hz beat aims for the border of sleep, where the body rests and awareness stays lit.",
+"Midline theta":"A focused meditation tone. 6 Hz aims to encourage the calm, steady concentration experienced meditators know well.",
+"Six breaths":"A breathing guide in sound. The rise and fall lead you to six breaths a minute, a pace that aims to bring heart and breath into rhythm.",
+"Slow sea":"Waves to breathe with. Deep tones rise and recede every ten seconds to slow the breath and wash tension away.",
+"Shaman's road":"For inner journeys. 4.5 Hz is the rhythm of the shaman's drum, carried on the tones of the Earth's year and the spirit, to open the way to vision.",
+"Moon gate":"For intuition and dreams. The Moon's tone speaks to feeling and flow, while 4 Hz holds you at the threshold of dreaming.",
+"Moon below":"A deeper lunar rest. 3 Hz sinks beneath dreaming, aiming for surrender, softness and emotional release.",
+"Awakened mind":"Aims for all your minds at once: alert beta, calm alpha, creative theta and deep delta together, the pattern linked with insight.",
+"Inspiration":"For ideas and gentle creativity. 8 Hz opens a relaxed, receptive alpha while a slow delta tone keeps you grounded.",
+"Tempus fugit":"For imagination and vivid dreaming. Three beats weave theta and alpha together to loosen your sense of time.",
+"Zeljko's tone":"A single, curious theta beat for quiet exploration. It aims for the inward place where images and memories surface.",
+"Two anchors":"Holds you between two still points. 0.92 Hz reaches for your deepest self and 4.2 Hz for inner truth and clear seeing.",
+"Theta on delta":"A soft, deep meditation. 5 Hz brings dreamy inwardness and a touch of 2.1 Hz lets the body drop away.",
+"Night bridge":"Links deep rest with awareness. A beat slower than a breath carries the body down while theta keeps a light on inside.",
+"Schumann fifth":"Grounding with harmony. A pure fifth brings a sense of wholeness, pulsing at the Earth's 7.83 Hz to bring you home to the ground.",
+"Earth hum":"The Earth's heartbeat, held low and warm. Aims to ground scattered energy and return you to a natural rhythm.",
+"Planets of Ghostlab":"A choir of planets around the Earth's pulse. Aims to widen awareness beyond the self while 7.83 Hz keeps you rooted.",
+"Low four":"Very low and spacious. The 4 Hz beat aims for the edge of sleep, felt in the body more than heard.",
+"Alpha settle":"The first step of a sitting. 10 Hz aims for relaxed, clear alpha, letting the day fall away before you go deeper.",
+"Temple bell":"A quiet temple in the evening. The theta beat draws you inward and each bell brings wandering attention back.",
+"Humming bee":"A hum to join with your own voice. It aims to soothe through vibration in the chest, throat and head.",
+"One pure tone":"432 Hz alone, for listening itself. Aims to bring you into tune with nature's calm and let the mind rest on one point.",
+"One low tone":"A deep, steady root. 108 is the sacred count of the mala, here as a tone to settle the body and quiet the breath.",
+"Whole body 40":"A slow inner massage for the large muscles. 40 Hz is the tone chosen to relax the whole body and encourage flow.",
+"Lower back 52":"A slow swell for the lower back and hips. 52 Hz aims to loosen what is held there and invite warmth.",
+"Chest 50":"A gentle swell for the chest and lungs. 50 Hz aims to open the breath and soften the ribs.",
+"Between the shoulders 60":"For the space between the shoulder blades. 60 Hz aims to release the tightness that gathers there.",
+"Neck and shoulders 68":"For the weight you carry up top. 68 Hz aims to relax the neck and shoulders and let them drop.",
+"Head 86":"A light swell for the head and brow. 86 Hz aims to ease pressure and bring a feeling of space.",
+"Full body scan":"All the body tones at once, from legs to head. Aims to relax you as one whole, in slow waves.",
+"Digestion":"Tones for the stomach and the organs around it. Aims to bring warmth, ease and harmony to your centre.",
+"Liver and kidneys":"The two great cleansers, side by side. Their tones ripple together to support release and renewal.",
+"Blood and lungs":"Breath and circulation in harmony. Aims to support freshness, flow and vitality.",
+"Bones and muscles":"Your structure and your strength. These tones aim to support stability, repair and ease of movement.",
+"Clear head":"The tone for the brain with a 10 Hz alpha beat. Aims to clear mental fog and leave you calm and bright.",
+"Adrenal rest":"For when you have been running on empty. The adrenal tone, lowered and slowly breathing, aims to help you stand down and restore.",
+"Whole body chord":"Five body tones as one chord. Aims to bring the organs, muscles and bones into agreement with each other.",
+"Sonic slider":"A buzzing fork tone made for the body. 93.96 Hz aims to free tight tissue, encourage flow and calm the nerves.",
+"Schumann forks":"One tone in each ear, the Earth's pulse between them. Aims to balance left and right and ground the whole system.",
+"Fibonacci forks":"Two steps of nature's growth spiral. Aims to help the nervous system unwind and find its natural order.",
+"Three low forks":"Deep tones for bones and joints. Aims to release tension, ease stiffness and bring weight back to the ground.",
+"Cat purr":"The comfort of a cat on your lap. These low tones are the ones cats use to soothe and restore themselves.",
+"Soft landing":"For easing out of a hard day. 2.5, 4 and 38 Hz are chosen to encourage the body's own feel-good chemistry.",
+"Runner's high":"The glow after a long run, sitting still. 38 Hz is chosen to encourage endorphins, lift and lightness.",
+"Running high":"Grounded and uplifted at once. The Earth's pulse steadies you while the faster beats aim for energy and joy.",
+"Om in the body":"Om from the belly to the crown. Three octaves of 136.1 Hz aim to settle the heart and fill the body with calm.",
+"DNA quartet":"The four letters of life sounding together. Their shimmer aims to bring you into tune with your own pattern.",
+"Comfort":"Like a warm blanket. 174 Hz aims to ease discomfort, 285 Hz to support renewal and 396 Hz to let fear go.",
+"Blood renewal":"Fresh life in the blood. The blood tone carries vitality through you while 528 Hz brings transformation and love.",
+"Clear stream":"Blood, liver and kidneys flowing as one stream. Aims to cleanse, filter and leave you feeling clear.",
+"Cleansing organs":"Every organ of release in one chord. Aims to support letting go of what the body no longer needs.",
+"Blood and marrow":"Goes to the source, the marrow where blood is born. Aims to nourish renewal from the deepest place.",
+"Circulation":"A slow tide for the blood. 586 Hz is the tone for circulation, chosen to bring warmth, movement and life everywhere.",
+"Blood and breath":"Each swell is a breath, filling the blood with fresh energy. Aims to revive and cleanse with every inhale.",
+"Copper blood bowl":"Copper, the metal of flow, singing the tone of the blood. Aims to move what is still and warm what is cold.",
+"Original blueprint":"The four DNA tones above their shared root. Meant as a return to your original design, whole and undisturbed.",
+"Double helix":"The two strands of your DNA, one in each ear, every base facing its partner. Aims to restore order, pairing and balance.",
+"Adenine and thymine":"The gentler of the two base pairs. A slow 2.2 Hz pulse between them aims for rest and quiet repair.",
+"Guanine and cytosine":"The stronger base pair. Its 12.2 Hz pulse aims for clear, calm alertness and firm connection.",
+"Return to source":"528 Hz, the tone of transformation, rooted deep. Aims to bring you back to love and to your first, perfect pattern.",
+"Solfeggio cleanse":"A clearing in three parts: 417 Hz to undo the past, 528 Hz to transform, 741 Hz to purify.",
+"Blood and DNA":"The blood tone flowing beneath the four bases. Aims to carry renewal into every cell.",
+"Renewal sleep":"Overnight restoration. The blood tone sinks low beneath a 2 Hz delta beat, aiming for the sleep in which the body renews.",
+"Deep night":"For deep, unbroken sleep. 174 Hz eases the body, 528 Hz soothes the heart, and the 2 Hz beat aims for the delta of dreamless rest.",
+"Slow tide":"A low tide going out. 108 Hz and a 2 Hz beat aim to slow everything until sleep arrives.",
+"Low blanket":"Safety for the night. 285 Hz aims to restore and 396 Hz to release worry and fear.",
+"Letting go":"For forgiving the day. 396 Hz aims to lift guilt and grief, and 639 Hz to bring peace with the people in it.",
+"Night lake":"Still, dark water. A pure fifth brings harmony and the 2 Hz beat aims for deep sleep.",
+"Brain delta":"The essential sleep beat. 2 Hz aims straight for delta, the slowest rhythm of the resting brain.",
+"Body asleep":"Delta for the body, theta for the mind. Aims to let you drift while thoughts turn to dreams.",
+"Softer calm":"A warmer version of Body asleep. Lower tones aim to soften a restless mind.",
+"Catnapper":"For a short, deep nap. Beats of 0.5 and 1.5 Hz aim to take you down quickly and refresh you.",
+"Om drift":"Falling asleep to Om. The heart tone with a 4 Hz beat aims to carry you over the edge of sleep in peace.",
+"Purring cat":"A drowsy purr on three levels. Very slow, slow and fast beats aim to soothe like a sleeping cat beside you.",
+"First delta":"The first stage of the night. 3.21 Hz aims to lead light sleep into deep.",
+"Second delta":"Further down. 2.67 Hz aims to settle and deepen the body's rest.",
+"Deepest delta":"The sea floor. 1.23 Hz aims for the deepest, most restoring part of the night.",
+"Blue middle":"Delta, theta and alpha an octave apart. Aims for easy, balanced sleep through the whole night.",
+"Blue low":"The slower turn of the cycle. Aims for heavier, deeper rest.",
+"Blue high":"The lighter turn of the cycle. Aims for dreams and a gentle rise toward morning.",
+"Lost storm":"Two tones almost touching, like distant thunder. Aims to empty the mind and let the night take over.",
+"Sinking feeling":"The last step down before sleep. 1.5 Hz aims to let you fall the rest of the way.",
+"Heavy limbs":"For a tired, achy body. 174 Hz aims to ease and 285 Hz to mend while you lie still.",
+"Harbour":"A safe place to stop. 174 Hz gives a sense of security and 3 Hz aims to rock you to sleep.",
+"Brown blanket":"Soft, dark noise to cover the world. Aims to hide small sounds and give the mind nothing to follow.",
+"Long exhale":"Lengthens your breath without effort. Slow swells aim to tell the body that it is safe to sleep.",
+"Focus 3":"The first Gateway step. Aims to bring both halves of the brain into step, calm and coherent.",
+"Focus 10":"Mind awake, body asleep. Delta lets the body sleep while theta keeps you present, the launching point for exploring.",
+"Focus 12":"Expanded awareness. Alpha joins the sleeping body so perception can reach beyond the five senses.",
+"Focus 15":"The state of no time. 7 Hz aims to dissolve past and future into one still present.",
+"Focus 21":"The bridge to other realities. Deep theta below and bright beta above aim for the edge of time and space.",
+"Focus 23":"The first of the far levels. Steady theta on high tones aims for awareness far beyond the body.",
+"Focus 24":"The belief territories. Deep drones hold you steady while theta opens the wider landscape.",
+"Focus 26":"Further along the same path. Aims for wide, quiet perception with a calm centre.",
+"Focus 27":"The park, a place of rest and healing in the Gateway maps. Aims for peace, welcome and reunion.",
+"Tape intro":"Preparing the space. Very slow beats aim to relax the body and gather your energy before a journey.",
+"Homing":"Calls you back. 16 Hz aims to bring you fully awake, present and clear in your body.",
+"Recharge":"Draws energy in and circulates it. Three 4 Hz beats aim to fill you up while you rest.",
+"Wave two":"Theta on three levels at once. Aims for a simple, strong, deep state.",
+"Wave seven":"Barely moving. Beats of 0.75 and 2.25 Hz aim for profound stillness.",
+"Out of body":"For conscious travel. Theta loosens the body while high gamma keeps awareness sharp enough to step out.",
+"Body asleep, brain awake":"Rest and presence together. Delta, theta and a little alpha aim for a sleeping body with a watching mind.",
+"Root bowl":"Safety and belonging. The Earth day tone aims to ground you and strengthen your root.",
+"Sacral bowl":"Feeling, pleasure and flow. The Moon's tone aims to free creativity and soften emotion.",
+"Solar plexus bowl":"Will and confidence. The Sun's tone aims to light the fire in your belly.",
+"Heart bowl":"Love and compassion. The tone of Om aims to open the heart and let it rest.",
+"Throat bowl":"Truth and expression. Mercury's tone aims to clear the voice and help you speak freely.",
+"Third eye bowl":"Insight and inner sight. Venus's tone aims to quiet the eyes and wake intuition.",
+"Crown bowl":"Spirit and unity. The Platonic year's tone aims to open you to what is greater.",
+"Root and brow":"Earth and vision joined. Aims to ground your insight and lift your roots into the light.",
+"Sacral and throat":"Feeling finds its voice. Aims to let creativity and emotion flow into expression.",
+"Plexus and heart":"Power guided by love. Aims to bring will and compassion into balance.",
+"Root, heart, crown":"The central pillar. Aims to align earth, love and spirit in one clear line.",
+"Lower three":"Safety, feeling and will. Aims to steady and strengthen your foundation.",
+"Upper four":"Heart, voice, sight and spirit. Aims to lift and open the higher centres.",
+"All seven centres":"The whole rainbow at once. Aims to bring every centre into tune with the others.",
+"Seven centres, Cousto":"The seven centres in planetary tones. Aims to align your inner and outer skies.",
+"Open heart":"Love and connection. 528 Hz aims to open the heart and 639 Hz to mend and strengthen bonds.",
+"Sun":"Vitality and purpose. The Sun's tone aims to strengthen confidence, warmth and your sense of self.",
+"Moon":"Feeling and intuition. The Moon's tone aims to soften, nourish and move emotion.",
+"Mercury":"Mind and communication. Aims to bring clear thought and easy words.",
+"Venus":"Love and beauty. Aims to bring harmony, affection and an open eye for beauty.",
+"Mars":"Energy and courage. Aims to strengthen will, drive and healthy fire.",
+"Jupiter":"Growth and generosity. Aims to expand, encourage and bring good fortune near.",
+"Saturn":"Structure and focus. Aims to bring patience, clarity and strong boundaries.",
+"Sun and Moon":"Day and night in one breath. Aims to balance giving and receiving, action and rest.",
+"Venus and Mars":"Tenderness and strength. Aims to harmonise the feminine and the masculine within.",
+"Inner planets":"The quick, personal planets. Aims to balance thought, love, daily life and drive.",
+"Outer planets":"The great slow teachers. Aims to open you to time, growth, change and mystery.",
+"All the planets":"The music of the spheres. Aims to place you within the harmony of the whole sky.",
+"Full Moon bowl":"A clear bowl under a full moon. Aims to release what is complete and cleanse your feelings.",
+"Platonic year":"The long turning of the ages. Aims for clarity of spirit, cheerfulness and the widest view.",
+"Om bowl":"The heart tone of Om, sung in bronze. Aims to calm, centre and fill the room with peace.",
+"Crystal 432":"Pure crystal in nature's tuning. Aims to clear the air and bring a light, open calm.",
+"Theta bowl":"A bowl circled into theta. Its 6 Hz beat aims to carry you straight into meditation.",
+"Body tuners":"The perfect fifth. 256 and 384 Hz aim to bring the nervous system into balance, rest and openness.",
+"Low fork":"One deep tone for the bones. 128 Hz aims to ground you, relax muscles and settle the nerves.",
+"Glass garden":"Light on glass in the morning. Bright strikes aim to refresh the mind and lift the mood.",
+"Quiet altar":"A bowl, and the silence after it. Aims to teach the mind to rest in the space between sounds.",
+"Porcelain rain":"Small drops on a still pond. Aims to bring soft attention and delight.",
+"Wooden temple":"The wooden fish of the monastery. A steady knock aims to keep the mind awake and on the path.",
+"Brass and noise":"A warm brass bell in soft rain. Aims to settle the room and gather your attention.",
+"Slow bronze":"A bowl turned as slowly as it will sing. Aims to slow you down to match it.",
+"Glass rim":"A wet finger on a wine glass at 432 Hz. Aims for clarity, wonder and a clean, high calm.",
+"Two-hertz bowl":"A steel bowl rocking in delta. Its slow beat aims to lead you toward sleep.",
+"Alpha bowl":"A brighter, quicker song. Its 8 Hz beat aims for relaxed, clear awareness.",
+"Evening forks":"An evening tune-up. Four tones with C as their root aim to release the day and balance the body.",
+"Fibonacci chord":"The spiral of shells and flowers as a chord. Aims to open higher awareness through nature's own ratios.",
+"Open water":"The simplest harmony there is. 2:3:4 aims to bring ease, balance and natural order.",
+"Earth and Moon":"Our planet and her companion. Aims to balance steadiness with feeling.",
+"Golden stair":"Each step grows by the golden ratio. Aims to lift you along the proportion found in living things.",
+"Solfeggio six":"The six original tones together. Aims to release, change, transform, connect, express and awaken.",
+"Four angels":"Repeating numbers as sound: alignment, trust, support and protection. Aims to remind you that you are guided.",
+"Angel forks":"Very high, delicate tones. Aims to open the crown, clear the air and invite angelic presence.",
+"Love and wonder":"396 Hz frees the heart, 528 Hz fills it and 741 Hz gives it a voice. Aims for tenderness and awe.",
+"Harmonic ladder":"Nature's own scale. Aims to bring order and brightness by following how every string and voice vibrates.",
+"Eleven harmonics":"One root, eleven steps of light. Aims to fill you from the lowest to the finest, like a choir in one voice.",
+"Nine solfeggio":"The complete set. From easing pain to divine awareness, aims to tend every level of you at once.",
+"Five of 432":"Fifths stacked like a tower. Aims for spaciousness, strength and a clear path upward.",
+"Om fifth":"Om with its perfect fifth. Aims to open the heart and hold it in harmony.",
+"Phi pair":"432 Hz and its golden partner. Aims for balance that never quite settles, like living growth.",
+"Three, six, nine":"Tesla's key to the universe, in the harmonics of 48. Aims for creation, harmony and completion.",
+"The doubling path":"The vortex loop as a chord. Aims to set your energy circling, always moving and never lost.",
+"One through nine":"Every number at once, from first spark to fulfilment. Aims for wholeness.",
+"Master numbers":"11, 22 and 33 as one bright chord. Aims for insight, vision and service.",
+"Solfeggio roots":"The grounding solfeggio tones with their octaves. Aims to ease, restore and release fear.",
+"First light":"Open the curtains. 417 Hz clears the old and 528 Hz welcomes the new day with warmth.",
+"Clear morning":"Wake up gently. 10 Hz alpha aims for a calm, clear start without the rush.",
+"Desk":"For work that needs insight. 741 Hz aims for expression and solutions, and 852 Hz for clear inner sight.",
+"Gamma forty":"For peak focus. 40 Hz gamma is the rhythm linked with learning, memory and sudden insight.",
+"Alpha ten":"Relaxed and awake. 10 Hz aims for calm alertness, ideal between tasks.",
+"Beta sixteen":"Switched on. 16 Hz aims for steady attention and an active mind.",
+"Sonic caffeine":"Coffee for the ears. 18 Hz aims for alert, lasting concentration.",
+"Sonic caffeine, strong":"A double shot. 30 Hz aims for high alertness when you need to push.",
+"Instant Einstein":"For solving problems. 40 Hz aims for the quick, connected thinking behind a breakthrough.",
+"Concentration":"Deep work. Theta keeps you calm while beta and gamma hold attention on the task.",
+"Schumann 14":"The Earth's second voice. Aims for grounded, gentle alertness.",
+"Schumann 20":"The Earth's third voice. Aims for bright, confident energy.",
+"Schumann 26":"The Earth's fourth voice. Aims for strong, active focus.",
+"Schumann 33":"The Earth's fifth voice, and a master number. Aims for high awareness with your feet on the ground.",
+"Earth gamma":"The Earth's pulse, five times over. Aims to join deep grounding with sharp, clear focus.",
+"Waking up":"A clean return to full alertness. 16 Hz aims to bring you awake, present and ready.",
+"Clear sight":"Voice, intuition and spirit. Aims to clear confusion and let you see things as they are.",
+"Three six nine":"Tesla's numbers at their brightest. Aims to spark creativity and align you with the larger pattern.",
+"j:Falling asleep":"A gentle ride into sleep. The beat slides from relaxed alpha through dreaming theta to deep delta, and the tone sinks with you.",
+"j:Theta drift, delta drop":"For a busy mind at bedtime. 396 Hz helps you release worry, then 174 Hz settles you into long, deep sleep.",
+"j:Evening unwinding":"Lets the day fold away. A bright chord loses its higher notes one by one until only a low, sleepy tone remains.",
+"j:Om descent":"A complete Om sitting. You arrive, settle, rest in theta with an open heart, and come back softly.",
+"j:Threshold":"A long exploration of the edge of sleep. Aims to let the body sleep while you stay aware, then bring you safely back.",
+"j:Awakened mind":"A slow handover from thinking to knowing. Aims to bring every level of mind into one clear state.",
+"j:Inspiration":"For creative sessions. Alpha relaxes you, 8 Hz opens ideas, and a deep tone helps them take root.",
+"j:Schumann climb":"Through all seven voices of the Earth. Rises from calm grounding to high awareness, then comes home to 7.83 Hz.",
+"j:Through the focus levels":"A full Gateway flight: relax, let the body sleep, expand, leave time behind, touch the bridge, and return awake.",
+"j:Four chakra chords":"Balances the centres in pairs, with a bell at each change. Made by its author for giving and receiving Reiki.",
+"j:Rising through the centres":"Climbs from root to crown, two minutes each. Aims to open and tune every centre in turn.",
+"j:Nine solfeggio":"A walk up the whole scale: easing, restoring, releasing, changing, transforming, connecting, expressing, seeing and uniting.",
+"j:One to nine":"The story of the numbers, from first spark to completion. Aims to carry you through a whole cycle and leave you full.",
+"j:Voyage past the planets":"A slow flight outward from the Sun. Aims to gather each planet's gift and widen your view.",
+"j:Slow body scan":"A travelling massage from legs to head. Aims to relax each part of you before moving on.",
+"j:Blood to blueprint":"Cleansing from the inside out. Renews the blood, clears the organs, nourishes the marrow, and returns to your original pattern.",
+"j:Waking gently":"A kind sunrise. Lifts you from sleepy theta to bright, easy wakefulness.",
+"j:Sonic caffeine":"A 45-minute study session. Waves of beta keep attention fresh, then ease you down at the end.",
+"j:Raising your frequency":"Lifts you step by step. Ground, release guilt and fear, clear the old, transform, connect, express, see clearly and unite, with the beat quickening as you rise.",
+"j:Central Sun and Gaia":"An exchange of energy. Send what you have carried down to Gaia and up to the Central Sun, then receive it back, clean and new, until the two meet in your heart."};
+const STAGE={"life":{"1":"You are here to lead and to begin. Life keeps asking you to trust yourself, stand alone when you must, and go first.",
+"2":"You are here to bring people together. Your path runs through patience, sensitivity and the quiet strength of cooperation.",
+"3":"You are here to create and to share joy. Your path opens whenever you speak, make or perform from the heart.",
+"4":"You are here to build. Your path rewards steady effort, honesty and foundations that others can stand on.",
+"5":"You are here to be free and to explore. Change is your teacher, and your path widens each time you welcome it wisely.",
+"6":"You are here to care. Home, love and responsibility shape your path, and balance comes from caring for yourself too.",
+"7":"You are here to seek the truth. Your path turns inward, toward study, solitude, nature and spirit.",
+"8":"You are here to master the material world. Your path teaches power, abundance and using both with fairness.",
+"9":"You are here to serve the whole. Your path asks for compassion, generosity and the grace to let go.",
+"11":"You are here to illuminate. Your path runs on intuition and inspiration, and asks you to trust what you sense.",
+"22":"You are here to turn great visions into real things. Your path joins a dreamer's sight with a builder's hands.",
+"33":"You are here to teach through love. Your path is one of healing, guidance and devoted service."},"expr":{"1":"You bring initiative, originality and courage. People look to you to start things and to decide.",
+"2":"You bring diplomacy and tact. You sense what is needed and help others work as one.",
+"3":"You bring colour, words and laughter. Your gift is to express what others only feel.",
+"4":"You bring order and reliability. Your gift is method, skill and finishing what you start.",
+"5":"You bring energy, wit and adaptability. Your gift is to open doors and make life exciting.",
+"6":"You bring warmth, beauty and good counsel. Your gift is to make people feel safe and cared for.",
+"7":"You bring depth and a fine mind. Your gift is to look beneath the surface and find what is true.",
+"8":"You bring authority and ambition. Your gift is to organise, to lead and to make things prosper.",
+"9":"You bring generosity and a broad vision. Your gift is to inspire others toward something greater.",
+"11":"You bring inspiration. Your gift is a sensitivity that lifts and awakens the people around you.",
+"22":"You bring the power to build at scale. Your gift is making the impossible practical.",
+"33":"You bring healing presence. Your gift is to teach and comfort simply by how you love."},"soul":{"1":"Deep down you long for independence, to be first and to live by your own lights.",
+"2":"Deep down you long for closeness, peace and someone to share it all with.",
+"3":"Deep down you long to create, to be heard and to fill life with beauty and fun.",
+"4":"Deep down you long for stability, order and work that truly matters.",
+"5":"Deep down you long for freedom, adventure and the taste of everything.",
+"6":"Deep down you long to love and be needed, with a harmonious home around you.",
+"7":"Deep down you long for wisdom, quiet and time alone with the great questions.",
+"8":"Deep down you long to achieve, to succeed and to be respected for it.",
+"9":"Deep down you long to make the world kinder and to give without counting.",
+"11":"Deep down you long for spiritual truth and to share the light you find.",
+"22":"Deep down you long to leave something lasting that serves many people.",
+"33":"Deep down you long to heal and to lift others with unconditional love."},"pers":{"1":"Others first see confidence, strength and someone who knows where they are going.",
+"2":"Others first see gentleness, modesty and a listener they can trust.",
+"3":"Others first see charm, sparkle and a ready smile.",
+"4":"Others first see someone solid, practical and dependable.",
+"5":"Others first see energy, curiosity and a hint of adventure.",
+"6":"Others first see kindness, warmth and a shoulder to lean on.",
+"7":"Others first see mystery, reserve and quiet intelligence.",
+"8":"Others first see power, polish and capability.",
+"9":"Others first see grace, openness and a worldly heart.",
+"11":"Others first see something luminous and a little otherworldly.",
+"22":"Others first see quiet mastery and great competence.",
+"33":"Others first see deep compassion and a calming presence."},"birth":{"1":"A gift for beginning. You can start again at any time and carry others with you.",
+"2":"A gift for harmony. You notice feelings early and know how to mend.",
+"3":"A gift for expression. Words, art or humour come to you naturally.",
+"4":"A gift for building. You turn plans into things that last.",
+"5":"A gift for change. You adapt quickly and make friends with the new.",
+"6":"A gift for care. You bring comfort, beauty and loyalty wherever you settle.",
+"7":"A gift for insight. You see the pattern and trust a quiet inner voice.",
+"8":"A gift for leadership. You have a feel for organisation, value and timing.",
+"9":"A gift for understanding. You meet all kinds of people with an open heart.",
+"11":"A gift for intuition. Ideas and knowing arrive in flashes, often before the reasons.",
+"22":"A gift for great works. You can hold a large vision and every detail at once.",
+"33":"A gift for healing. Your kindness teaches without trying."},"day":{"1":"A day to begin. Plant the seed, make the call, take the first step.",
+"2":"A day to listen and cooperate. Be patient, and let things come together.",
+"3":"A day to express yourself. Create, talk, laugh and share.",
+"4":"A day to build. Put things in order and do the solid work.",
+"5":"A day for change. Say yes to something new and stay flexible.",
+"6":"A day for love and home. Care for someone, yourself included.",
+"7":"A day to go inward. Rest, study, walk in nature and reflect.",
+"8":"A day for strength and results. Handle money, plans and decisions.",
+"9":"A day to complete. Finish, forgive, give away and let go.",
+"11":"A master day for insight. Notice signs, dreams and sudden knowing.",
+"22":"A master day for building something that matters. Think big, then act.",
+"33":"A master day for compassion. Teach, heal and serve with love."}};
+/* ---------- library: favourites, recents, journeys ---------- */
+const IDS=new Map(BUILT.map((p,i)=>['b:'+p[0],()=>ACT.built(i)]));
+const isFav=id=>S.fav.includes(id),star=id=>`<button class="star" data-act="fav" data-v="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="Favourite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.600l2.600 5.300 5.800.800-4.200 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.200-4.100 5.800-.800z"/></svg></button>`;
+const seen=id=>{S.rec=[id,...S.rec.filter(x=>x!==id)].slice(0,20)};
+const aimOf=id=>id[0]==='b'?AIM[id.slice(2)]||'':id[0]==='j'?AIM[id]||'':'';
+const row=(id,act,v,name,note,extra='')=>`<div class="pre${S.nid===id?' now':''}"><button data-act="${act}" data-v="${v}">${esc(name)}${S.aim&&aimOf(id)?`<span class="aim">${esc(aimOf(id))}</span>`:''}<span class="soft">${esc(note)}</span></button>${extra}${star(id)}</div>`;
+const mins=m=>m<1?Math.round(m*60)+' s':num(Math.round(m*10)/10)+' min';
+function NAMES9(){return ['One, beginnings','Two, balance','Three, expression','Four, foundation','Five, change','Six, harmony','Seven, reflection','Eight, strength','Nine, completion']}
+const JSRC=`
+Falling asleep|Jim Peters' tape: the tone and the beat sink together|0>6 300 B8 b.15 cave.3;0>6 275 B6 b.18 cave.3;0>6 250 B4 b.2 cave.3;0>6 225 B2.5 b.25 cave.3;6>0 200 B1.5 b.3 cave.3
+Theta drift, delta drop|396 Hz slows from 6 to 4, then 174 Hz carries you down|5>2 396 B6 b.15 cave.3;5>2 396 B5 b.2 cave.3;5>3 396 B4 b.25 cave.3;40>0 174 B2.5 b.35 cave.3
+Evening unwinding|A bright chord folds down into one low tone|3>2 216 324 432 temple.35;4>2 162 216 324 b.1 temple.4;4>2 108 162 216 b.2 cave.4;8>0 108 B2 b.35 cave.4
+Om descent|Earth's year tone eases from 10 to 6 Hz, rests there, and returns|2>0.5 136.1+0 temple.25;0>3 136.1 B10 temple.25;17>2 136.1 B6 temple.25;1>0 136.1+0 temple.25
+Threshold|A fifty-minute protocol toward mind awake, body asleep|8>2 136.1 B10 temple.2;5>2 136.1 B7 temple.2;8>2 210.42 B4 cave.3;5>2 210.42 B3 cave.3;11>2 210.42 B1.5 cave.35;3>0 136.1 B10 temple.2
+Awakened mind|Crawford Hart's glide: beta and alpha hand over to theta and delta|0>20 750+15/14 500+10/22 350+7/3 100+2/3 p.3 off;1>0 750+14/2 500+9/30 350+6/34 100+2/75 p.3 off
+Inspiration|Crawford Hart: alpha, a glide to 8 Hz, then a deep tone joins|5>2 200+10.5/45 400+10.5/28 p.35 off;10>1 200+8/45 400+8/28 p.35 off;12>3 200+7.5/45 400+7.5/28 100+1.5/75 p.35 off;1>0 200+10.5/45 400+10.5/28 p.35 off
+Schumann climb|Crawford Hart: all seven Schumann tones, then home|10>0.2 125.2+7.83/60 109.62-7.83/60 p.35 off;5>0.2 126+14/60 112-14/60 p.35 off;5>0.2 160+20/52 120-20/58 p.35 off;5>0.2 208+26/45 156-26/52 p.35 off;5>0.2 264+33/40 198-33/46 p.35 off;5>0.2 312+39/36 234-39/42 p.35 off;5>2 360+45/32 270-45/38 p.35 off;3>0 125.2+7.83/60 109.62-7.83/60 p.35 off
+Through the focus levels|From the opening drone to Focus 21, and the signal home|3>1 50.25-0.5/80 100-1.5/75 p.2 off;4>1 59+1.2/80 110+1.3/65 288+3.7/38 p.2 off;8>1 100+1.5/75 200+4/50 250+4/42 300+4/38 p.2 off;8>1 100+1.5/75 200+4/50 250+4/42 300+4/38 400+10/30 500+10.1/25 600+4.8/20 p.2 off;8>1 100+1.5/75 200+4/50 250+4/42 300+4/36 500+7.05/25 630+7.1/20 750+7/17 p.2 off;8>1 200+4/55 250+4/45 300+4/38 600+16.2/20 750+15.9/17 900+16.2/14 p.2 off;2>0 475+16/34 599.5+17/22 off
+Four chakra chords|Jim Peters' round, three minutes each, a bell at every change|2.8>0.2 100+1.5/75 250+4.2/42 600+4.9/20 steel ding off;2.8>0.2 100+0.92/75 300+3.65/38 500+5.6/24 steel ding off;2.8>0.2 100+1.5/75 250+3.3/42 600+6.6/20 steel ding off;3>0 100+0.92/75 200+3.3/45 300+4.9/36 500+7.5/24 steel ding off
+Rising through the centres|C to B of the 432 scale, two minutes each, crystal at every step|1.8>0.2 256 128/50 crystal ding temple.4;1.8>0.2 288 144/46 crystal ding temple.4;1.8>0.2 324 162/44 crystal ding temple.4;1.8>0.2 341.333 170.667/44 crystal ding temple.4;1.8>0.2 384 192/42 crystal ding temple.4;1.8>0.2 432 216/40 crystal ding temple.4;2>0 486 243/38 crystal ding cath.45
+Nine solfeggio|174 to 963, two minutes each|1.7>0.3 174 temple.35;1.7>0.3 285 temple.35;1.7>0.3 396 temple.35;1.7>0.3 417 temple.35;1.7>0.3 528 temple.35;1.7>0.3 639 temple.35;1.7>0.3 741 temple.35;1.7>0.3 852 temple.35;2>0 963 cath.45
+One to nine|Each number's tone in turn, climbing the harmonics of 48 to 432|1>0.25 48 96/50 temple.35;1>0.25 96 192/30 temple.35;1>0.25 144 288/26 temple.35;1>0.25 192 384/22 temple.35;1>0.25 240 480/18 temple.35;1>0.25 288 576/16 temple.35;1>0.25 336 672/14 temple.35;1>0.25 384 768/12 temple.35;2>0 432 864/10 cath.45
+Voyage past the planets|From the Sun outward, two minutes each|1.5>0.5 126.22 cath.45;1.5>0.5 141.27 cath.45;1.5>0.5 221.23 cath.45;1.5>0.5 194.18 136.1/40 cath.45;1.5>0.5 210.42 cath.45;1.5>0.5 144.72 cath.45;1.5>0.5 183.58 cath.5;1.5>0.5 147.85 cath.5;1.5>0.5 207.36 cath.55;3>0 211.44 cath.6
+Slow body scan|Olav Skille's tones from the legs to the head, each swelling slowly|3>0.5 40/95 80/35 P.147 off;2>0.5 50/95 100/35 P.147 off;3>0.5 52/95 104/35 P.147 off;2>0.5 60/95 120/35 P.147 off;3>0.5 68/90 136/30 P.147 off;3>0 86/85 172/25 P.147 off
+Blood to blueprint|The blood tone, the cleansing organs, the marrow, the four bases, then 528|4>1 160.95/60 321.9/42 temple.4;5>1 164.3/42 176/40 220/36 317.83/26 319.88/26 352/20 cath.4;4>1 160.95/55 321.9/40 418.3/28 temple.4;5>1 136.05/55 272.1/38 537.8/22 543.4/22 545.6/22 550/22 cath.45;6>0 132/62 264/42 528/28 cath.45
+Raising your frequency|Grounding, then up the solfeggio scale as the beat climbs from 4 to 12 Hz|2>0.5 136.1 68.05/60 B4 b.15 cave.35 ~Feel your weight. Let the Earth hold you.;2>0.5 396 198/42 B5 temple.4 ~Breathe out guilt, grief and fear.;2>0.5 417 208.5/40 B6 temple.4 ~Let what is old fall away.;2>0.5 528 264/36 B7 temple.4 ~Fill your whole body with love.;2>0.5 639 319.5/30 B7.83 temple.4 ~Feel your bond with everyone you love.;2>0.5 741 370.5/26 B9 temple.4 ~Let your true voice ring out.;2>0.5 852 426/24 B10 temple.45 ~See clearly, with the inner eye.;3>1 963 481.5/22 B12 cath.45 ~Open your crown to the light.;4>0 264/38 528/28 963/12 B10 crystal ding cath.45 ~Rest here, bright, steady and whole.
+Central Sun and Gaia|Earth and Sun tones: release to both, rest, then receive from both|2>0.5 136.1 68.05/65 B7.83 temple.4 ~Sit tall. A cord of light joins you to the Earth below and the Sun above.;2>0.5 136.1 210.42/34 B6 temple.4 ~Gather up everything you are ready to give back.;3>1 194.18 97.09/72 B4 b.2 cave.45 ~Breathe out. Let it pour down into Gaia.;3>1 126.22/50 252.44/34 504.88/16 963/8 B8 cath.45 ~Breathe out. Let the rest rise to the Central Sun.;1.5>0.5 136.1/35 B4 cath.55 ~Be empty. Be still.;3>1 97.09/75 194.18/50 291.27/28 B7.83 temple.45 ~Breathe in. Clean, warm energy rises from Gaia through your feet.;3>1 126.22/52 252.44/38 378.66/24 528/18 963/8 B10 cath.45 ~Breathe in. Golden light pours from the Central Sun through your crown.;4>0 136.1/60 126.22/34 194.18/34 272.2/28 528/18 B7.83 crystal ding cath.5 ~Let them meet in your heart, and shine.
+Waking gently|From 4 Hz up to 14, with the tone rising too|2>2 136.1 B4 b.15 cave.3;2>2 162 B6 p.1 temple.3;2>2 216 B8 p.1 temple.25;3>1 256 B10 p.1 room.2;4>0 288 B14 room.2
+Sonic caffeine|Crawford Hart's 45-minute study session|5>0.2 250 B18 p.4 off;4>0.2 250 B22 p.4 off;6>0.2 250 B30 p.4 off;2>0.2 250 B33 p.4 off;3>0.2 250 B22 p.4 off;10>0.2 250 B30 p.4 off;5>0.2 250 B33 p.4 off;5>3 250 B30 p.4 off;2>0 250 B14 p.4 off
+`;
+const jmin=j=>j.steps.reduce((a,s)=>a+ +s.hold+ +s.glide,0);
+const JOURN=JSRC.trim().split('\n').map(l=>{const [name,note,src]=l.split('|');return {name,note,steps:src.split(';').map(s=>{const [rec,say]=s.split('~'),m=rec.trim().match(/^([\d.]+)>([\d.]+) (.*)$/);return {hold:+m[1],glide:+m[2],p:cook(m[3]),say:say?.trim()||''}})}});
+for(const [n,l] of Object.entries({'Through the focus levels':['Settle in','Focus 3, mind and body in step','Focus 10, mind awake, body asleep','Focus 12, expanded awareness','Focus 15, no time','Focus 21, the bridge','Coming home'],'Rising through the centres':['Root, safety','Sacral, feeling','Solar plexus, will','Heart, love','Throat, truth','Third eye, insight','Crown, spirit'],'Four chakra chords':['Solar plexus and heart','Sacral and throat','Root and third eye','Root, heart and crown'],'Nine solfeggio':['Ease','Restore','Release','Change','Transform','Connect','Express','See','Unite'],'One to nine':NAMES9(),'Voyage past the planets':['Sun','Mercury','Venus','Earth','Moon','Mars','Jupiter','Saturn','Uranus','Neptune'],'Slow body scan':['Legs','Chest','Lower back','Between the shoulders','Neck and shoulders','Head'],'Blood to blueprint':['Renew the blood','Cleanse the organs','Nourish the marrow','Return to the blueprint','Rest in the source']}))JOURN.find(j=>j.name===n).steps.forEach((s,i)=>s.say=l[i]);
+JOURN.forEach((j,i)=>IDS.set('j:'+j.name,()=>ACT.jplay('j'+i)));
+const jnote=j=>`${mins(jmin(j))}, ${j.steps.length} steps. ${j.note||'Your own journey'}`;
+const snap=()=>clone({layers:S.layers,noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,start:singV?'sing':'play'});
+
+/* a session is either a journey or a count of strikes. Both follow the audio clock, so a sleeping tab keeps time */
+let J=null,M=null,beatN=0;
+const bv=(p,l)=>p.beat.mode==='binaural'?(l.beat??p.beat.hz):0,mixv=(a,b,t)=>a+(b-a)*t;
+function startJ(j,id){const steps=clone(j.steps);if(!steps.length)return;steps.forEach(s=>s.p.layers.forEach(l=>{if(l.note){l.hz=noteHz(l.note);l.note=null}}));
+ S.nid=id;seen(id);load({...clone(base),view:S.view,...clone(steps[0].p)},true);let t=0;steps.forEach(s=>{s.at=t;t+=s.hold*60;s.rest=t;t+=s.glide*60});
+ const bin=steps.some(s=>s.p.beat.mode==='binaural');J={name:j.name,steps,total:t,pos:0,k:0,done:0,bin,last:A.x.currentTime};if(bin)jset(steps[0].p,1);if(S.bells||steps[0].p.ding)strike(steps[0].p.ding?2:1);drawSes();room();drawPanel('saved');keep()}
+function jcommon(p,sec){S.noise={...p.noise};S.beat={...p.beat,mode:J.bin?'binaural':p.beat.mode};S.space={...p.space};S.bowl={...base.bowl,...p.bowl};XF=sec;setNoise();setSpace();setBeat();sync();singTune(.3);XF=0}
+function jset(p,sec=1){const L=p.layers;S.layers.splice(L.length);L.forEach((l,i)=>{const o={...clone(l),...(J.bin?{beat:bv(p,l)}:{})};S.layers[i]?(delete S.layers[i].beat,Object.assign(S.layers[i],o)):S.layers.push(o)});S.sel=clamp(S.sel,0,S.layers.length-1);jcommon(p,sec);
+ const want=p.start==='sing';if(want!==!!singV&&(playing||singV)){XF=Math.max(sec,4);want?sing(true):play(true);XF=0}}
+function jglide(a,b,u){const e=u*u*(3-2*u),n=Math.max(a.layers.length,b.layers.length);for(let i=0;i<n;i++){const x=a.layers[i],y=b.layers[i],l=S.layers[i]||(S.layers[i]={...clone(y),vol:0});
+  l.note=null;l.hz=x&&y?x.hz*(y.hz/x.hz)**e:(x||y).hz;l.vol=mixv(x?x.vol:0,y?y.vol:0,e);l.bal=mixv(x?x.bal:y.bal,y?y.bal:x.bal,e);if(x&&y&&e>.5)l.wave=y.wave;if(J.bin)l.beat=mixv(x?bv(a,x):bv(b,y),y?bv(b,y):bv(a,x),e)}
+ const h=e<.5?a:b;S.noise={white:mixv(a.noise.white,b.noise.white,e),pink:mixv(a.noise.pink,b.noise.pink,e),brown:mixv(a.noise.brown,b.noise.brown,e)};S.beat={mode:J.bin?'binaural':h.beat.mode,hz:a.beat.mode===b.beat.mode?mixv(a.beat.hz,b.beat.hz,e):h.beat.hz};S.space={kind:h.space.kind,mix:mixv(a.space.mix,b.space.mix,e)};
+ XF=1.2;setNoise();setSpace();setBeat();sync();singTune(.3);XF=0}
+function jtick(){const t=A.x.currentTime,dt=t-J.last;J.last=t;if(!(playing||singV))return;J.pos+=Math.max(0,dt);if(J.pos>=J.total){const n=J.name;J=null;quiet(8,true);drawSes();room();all();toast(`${n} is complete`);return}
+ let k=J.steps.findIndex((s,i)=>J.pos<(J.steps[i+1]?.at??1e9));const s=J.steps[k],nx=J.steps[k+1];
+ if(k!==J.k){J.k=k;if(s.p.ding)strike(2)}
+ if(J.pos>s.rest&&nx){J.done=-1;jglide(s.p,nx.p,clamp((J.pos-s.rest)/(nx.at-s.rest),0,1));if(beatN%4===0&&!drag){drawRim();drawRead();drawChips()}}
+ else if(J.done!==k){J.done=k;jset(s.p,1);all()}}
+const quiet=(sec,bell)=>{XF=sec;singV?sing(false):playing&&play(false);XF=0;if(bell&&S.bells)setTimeout(()=>strike(),sec*900)};
+/* mala */
+function startM(){endJ();M={n:+S.mala.n,i:0,gap:S.mala.gap,next:0};audio();M.next=A.x.currentTime+.15;clearInterval(evT);drawBeads();drawSes();room()}
+function mtick(){const t=A.x.currentTime;if(t<M.next)return;if(M.i>=M.n){const n=M.n;M=null;quiet(6,false);if(S.bells)strike(.5);drawBeads();drawSes();room();every();toast(`${n} strikes complete`);return}
+ strike();M.i++;M.next=t-M.next>2?t+M.gap:M.next+M.gap;$('#beads').children[M.i-1]?.classList.add('on')}
+function drawBeads(){$('#beads').innerHTML=M?Array.from({length:M.n},(_,i)=>{const [x,y]=P(TAU*i/M.n,M.n>40?149:147);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${M.n>40?2.7:M.n>20?4.5:6}" class="${i<M.i?'on':''}"/>`}).join(''):''}
+const endJ=()=>{if(J){J=null;drawSes();room()}};
+const clock=s=>{s=Math.max(0,Math.round(s));return s>=3600?`${s/3600|0}:${String(s%3600/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`:`${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function drawSes(){const e=$('#ses');e.hidden=!J&&!M;if(e.hidden){$('#fsy').textContent='';return}const r=$('#sesr');r.hidden=!J;$('#sesn').textContent=J?J.name:`Strike ${M.i} of ${M.n}`;const say=J?J.steps[J.k].say||'':'';$('#sesay').textContent=say;$('#fsy').textContent=say;$('#sest').textContent=J?`step ${J.k+1} of ${J.steps.length}, ${clock(J.total-J.pos)} left`:`${clock((M.n-M.i)*M.gap)} left`;
+ if(J&&document.activeElement!==r){r.value=J.pos/J.total}if(J)r.style.setProperty('--p',J.pos/J.total*100+'%')}
+setInterval(()=>{if(!A)return;beatN++;if(J)jtick();if(M)mtick();if((J||M)&&beatN%2===0)drawSes()},250);
+
+/* ---------- numbers ---------- */
+const MASTER=[11,22,33],ROOT=48,NUMS=[1,2,3,4,5,6,7,8,9,11,22,33];
+const MEAN={1:['Beginnings','The first step: will, independence, a single clear point.'],2:['Balance','Two in relation: listening, partnership, patience.'],3:['Expression','What two create together: joy, voice, making things.'],4:['Foundation','Four corners: order, steadiness, honest work.'],5:['Change','The middle of one to nine: freedom, movement, the senses.'],6:['Harmony','Care for others: home, beauty, responsibility.'],7:['Reflection','The seeker: study, stillness, the inner life.'],8:['Strength','As above, so below: power, flow and return.'],9:['Completion','Contains all the others: compassion, wisdom, letting go.'],11:['Illumination','A master number, a brighter 2: intuition and insight.'],22:['The builder','A master number, a larger 4: vision made real.'],33:['The teacher','A master number, a deeper 6: love in service.']};
+const dsum=n=>String(n).replace(/\D/g,'').split('').reduce((a,d)=>a+ +d,0);
+function reduce(n){const path=[n];while(n>9&&!MASTER.includes(n)){n=dsum(n);path.push(n)}return {n,path}}
+const rootOf=h=>reduce(dsum(num(h)));
+const sumText=h=>{const d=num(h).replace(/\D/g,'').split(''),r=rootOf(h);let t=d.join(' + ');if(d.length>1)t+=' = '+r.path[0];for(let i=1;i<r.path.length;i++)t+=`, then ${String(r.path[i-1]).split('').join(' + ')} = ${r.path[i]}`;return t};
+const CHAL={A:1,I:1,J:1,Q:1,Y:1,B:2,K:2,R:2,C:3,G:3,L:3,S:3,D:4,M:4,T:4,E:5,H:5,N:5,X:5,U:6,V:6,W:6,O:7,Z:7,F:8,P:8};
+const letVal=c=>S.letters==='chal'?CHAL[c]:(c.charCodeAt(0)-65)%9+1;
+const vowel=(w,i)=>'AEIOU'.includes(w[i])||w[i]==='Y'&&!'AEIOU'.includes(w[i-1]||'-')&&!'AEIOU'.includes(w[i+1]||'-');
+/* each name is reduced on its own, then the names are added, so master numbers are kept */
+function nameNum(name,pick){const ws=name.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().split(/[\s-]+/).map(w=>w.replace(/[^A-Z]/g,'')).filter(Boolean),parts=[];for(const w of ws){let s=0;for(let i=0;i<w.length;i++)if(pick(w,i))s+=letVal(w[i]);if(s)parts.push([w[0]+w.slice(1).toLowerCase(),s,reduce(s).n])}
+ if(!parts.length)return null;const tot=parts.reduce((a,p)=>a+p[2],0),r=reduce(tot);return {n:r.n,how:parts.map(p=>`${p[0]} ${p[1]}${p[1]!==p[2]?` (${p[2]})`:''}`).join(', ')+(parts.length>1?`. Together ${r.path.join(', then ')}`:'')}}
+function chart(){const {name,dob}=S.person,o=[];const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(dob||'');
+ if(m){const p=[+m[2],+m[3],+m[1]].map(x=>reduce(x).n),r=reduce(p[0]+p[1]+p[2]);o.push(['Life path','Your birth date. The road you walk.',r.n,`Month ${p[0]}, day ${p[1]}, year ${p[2]}. Together ${r.path.join(', then ')}`,1])}
+ const add=(t,d,x,w)=>x&&o.push([t,d,x.n,x.how,w]);add('Expression','Every letter of your name. What you bring.',nameNum(name||'',()=>true),.85);add('Soul urge','The vowels. What you long for.',nameNum(name||'',vowel),.75);add('Personality','The consonants. What others meet first.',nameNum(name||'',(w,i)=>!vowel(w,i)),.6);
+ if(m){const r=reduce(+m[3]);o.push(['Birthday','The day itself. A gift you carry.',r.n,r.path.length>1?r.path.join(', then '):`Day ${+m[3]}`,.5])}return o}
+const STK={'Life path':'life','Expression':'expr','Soul urge':'soul','Personality':'pers','Birthday':'birth'};
+const toneOf=(n,up=0)=>ROOT*n*2**up;
+function chord(list,up){const by=new Map;for(const [,,n,,w] of list)by.set(n,Math.min(1.15,(by.get(n)||0)?by.get(n)+.12:w));return [...by].map(([n,w])=>{const h=toneOf(n,up);return lay(null,clamp(autoV(h)*w,.05,1),{hz:h})})}
+const today=()=>{const d=new Date;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let DAY='';const dayOf=s=>reduce(dsum(s));
+const why=t=>S.info?`<p class="why">${t}</p>`:'';
+const nearRoot=(h,r)=>{for(let d=0;d<10;d++)for(const s of d?[-1,1]:[0]){const v=Math.round(h)+s*d;if(v>0&&v%9===r%9)return v}};
+PAN.numbers=()=>{const c=chart(),d=DAY||today(),dn=dayOf(d),l=cur(),r=rootOf(l.hz),m=S.mala,up=S.person.up?1:0;
+ return `<section><h3>Your chord</h3>${why('Each number from your name and birth date becomes a tone: the number times 48 Hz. That puts 9 on 432 Hz and 11 on 528 Hz, and since every tone belongs to the same harmonic family, any set of numbers sounds well together.')}
+ <label class="lab" for="pn">Full birth name</label><input class="in" id="pn" autocomplete="off" value="${esc(S.person.name)}"><label class="lab" for="pd">Birth date</label><input class="in" id="pd" type="date" value="${esc(S.person.dob)}">
+ <div id="cht">${chartHtml(c,up)}</div></section>
+ <section><h3>Tone of the day</h3><div class="dayr"><input class="in" id="dd" type="date" aria-label="Date" value="${d}">${DAY&&DAY!==today()?'<button class="pill" data-act="dtoday">Today</button>':''}</div><div id="dayb">${dayHtml(d,dn)}</div></section>
+ <section><h3>Counted strikes</h3>${seg('mn',[['9','9'],['11','11'],['22','22'],['33','33'],['108','108']],m.n)}${rng('mgap','Every',m.gap,3,30,1,m.gap+' s')}<p class="soft" id="mt">${malaT()}</p>${why({9:'Nine completes the cycle of single numbers.',11:'Eleven is the first master number, the number of intuition.',22:'Twenty-two is the master builder.',33:'Thirty-three is the master teacher.',108:'A mala has 108 beads. Its digits add to 9, and 432 is four times 108.'}[m.n])}<button class="go gap" data-act="mgo">${M?'Start again':'Start the strikes'}</button></section>
+ <section><h3>The selected tone</h3><p class="big">${num(l.hz)} Hz is <b>${r.n}</b></p><p class="soft">${sumText(l.hz)}. ${MEAN[r.n][0]}.</p>${why(MEAN[r.n][1]+' A tone takes its number from the digits of its frequency.')}<span class="lab">Step to the nearest 3, 6 or 9</span><div class="harm three">${[3,6,9].map(x=>`<button data-act="nr" data-v="${x}">${x}<small>${nearRoot(l.hz,x)} Hz</small></button>`).join('')}</div>${why('3, 6 and 9 stand apart: doubling moves 1, 2, 4, 8, 7 and 5 round in a loop that never touches them. The nine solfeggio tones all reduce to one of the three.')}</section>
+ <section><h3>A tone for every number</h3><div class="ngrid">${NUMS.map(n=>`<button data-act="nt" data-v="${n}" class="${Math.abs(l.hz-ROOT*n)<.01?'on':''}" title="${MEAN[n][0]}">${n}<small>${ROOT*n}</small></button>`).join('')}</div>${why(NUMS.map(n=>`<b>${n}</b> ${MEAN[n][0].toLowerCase()}`).join(', ')+'.')}</section>
+ ${S.info?`<section><h3>Read about a number</h3><div class="ngrid rdg">${NUMS.map(n=>`<button data-act="rd" data-v="${n}" class="${S.rd===n?'on':''}" aria-pressed="${S.rd===n}">${n}</button>`).join('')}</div><p class="big"><b>${S.rd}</b> ${MEAN[S.rd][0]}</p><p class="soft">${MEAN[S.rd][1]} Its tone is ${ROOT*S.rd} Hz.</p><dl class="rd">${Object.entries({...STK,'As a day':'day'}).map(([t,k])=>`<dt>${t}</dt><dd>${STAGE[k][S.rd]}</dd>`).join('')}</dl></section>`:''}
+ <section><h3>Vortex</h3>${why('Place 1 to 9 on a circle and keep doubling: 1, 2, 4, 8, then 16 is 7, 32 is 5, 64 is 1 again. That path draws the figure, with the 3, 6, 9 triangle standing in the middle.')}<button class="go" data-act="vgo">Show the vortex</button></section>`};
+const chartHtml=(c,up)=>c.length?`<div class="cht">${c.map(([t,d,n,how])=>`<div><b>${n}</b><span><strong>${t}</strong> ${num(toneOf(n,up))} Hz<span class="soft">${MEAN[n][0]}.${S.info?` ${d}`:''}</span>${S.info?`<span class="aim">${STAGE[STK[t]][n]}</span><span class="soft">${esc(how)}.</span>`:''}</span></div>`).join('')}</div>${seg('cup',[['0','As they are'],['1','One octave up']],up)}<button class="go gap" data-act="cgo">Play your chord</button>${S.info?`<p class="why">Using ${S.letters==='chal'?'Chaldean':'Pythagorean'} letters, which you can change in Settings. Your name and date stay on this device. Try Orbit or Vortex while it plays, and save it under Presets.</p>`:''}`:'<p class="soft gap">Add your name, your birth date, or both. They stay on this device.</p>';
+const dayHtml=(d,dn)=>`<p class="big"><b>${dn.n}</b> ${num(toneOf(dn.n))} Hz</p><p class="soft">${d.replace(/\D/g,'').split('').join(' + ')} = ${dn.path.join(', then ')}. ${MEAN[dn.n][0]}.</p>${why(STAGE.day[dn.n]+' '+MEAN[dn.n][1])}<button class="go gap" data-act="dgo">Play this tone</button>`;
+const malaT=()=>`${S.mala.n} strikes take about ${mins(S.mala.n*S.mala.gap/60)}. Uses the bowl, mallet and pitch you have chosen.`;
+
+/* ---------- vortex: points on a circle, each joined to its multiple ---------- */
+const VN=[9,12,18,24,36,48,72,108,144,216,360];
+const vp=(i,N)=>{const a=TAU*i/N;return [Math.sin(a),Math.cos(a)]};
+const cross=(a,b,c,d)=>{const x=b[0]-a[0],y=b[1]-a[1],u=d[0]-c[0],v=d[1]-c[1],q=x*v-y*u;if(Math.abs(q)<1e-9)return null;const t=((c[0]-a[0])*v-(c[1]-a[1])*u)/q,w=((c[0]-a[0])*y-(c[1]-a[1])*x)/q;return t>=0&&t<=1&&w>=0&&w<=1?[a[0]+x*t,a[1]+y*t]:null};
+/* one closed line. For 9 and 2 the doubling path steps onto the 3, 6, 9 triangle where the two cross, goes round it, and carries on */
+function vloop(N,m,i0=0){const o=[],at=i=>o.push(vp(i,N)),arc=(a,b)=>{let d=((b-a)%N+N)%N;if(d>N/2)d-=N;const n=Math.max(1,Math.ceil(Math.abs(d)/N*TAU/.06));for(let i=1;i<=n;i++)o.push(vp(a+d*i/n,N))};
+ if(N===9&&m===2){const x=cross(vp(4,9),vp(8,9),vp(6,9),vp(9,9));[1,2,4].forEach(at);o.push(x);[9,3,6].forEach(at);o.push(x);[8,7,5,1].forEach(at);return o}
+ at(i0);for(let k=0;k<N;k+=2){const a=i0+k,b=a+1;at(a*m);if(k+1<N){arc(a*m,b*m);at(b);arc(b,b+1)}else arc(a*m,i0)}return o}
+const nest=N=>N<=36,scaled=(L,k)=>L.map(p=>[p[0]*k,p[1]*k]);
+/* rings from the largest inward */
+const vrings=()=>{const {n,m,r}=S.vx,L=vloop(n,m),c=nest(n)?r:1;return Array.from({length:c},(_,j)=>scaled(L,1-j/c))};
+/* walk a closed ring from one point on it to another */
+const onRing=(L,p)=>{let b=0,bd=9,bp=L[0];for(let i=0;i<L.length-1;i++){const x=L[i+1][0]-L[i][0],y=L[i+1][1]-L[i][1],q=x*x+y*y||1e-12,t=clamp(((p[0]-L[i][0])*x+(p[1]-L[i][1])*y)/q,0,1),z=[L[i][0]+x*t,L[i][1]+y*t],d=Math.hypot(z[0]-p[0],z[1]-p[1]);if(d<bd-1e-9){bd=d;b=i;bp=z}}return {i:b,p:bp}};
+const walk=(L,from,to,whole)=>{const a=onRing(L,from),b=onRing(L,to),n=L.length-1,o=[a.p];let i=a.i,left=whole?n:0;for(;;){if(left<=0&&i===b.i&&!(o.length===1&&a.i===b.i&&Math.hypot(b.p[0]-L[i][0],b.p[1]-L[i][1])<Math.hypot(a.p[0]-L[i][0],a.p[1]-L[i][1])))break;o.push(L[i+1]);i=(i+1)%n;left--;if(o.length>n*3)break}o.push(b.p);return o};
+const meet=(A,B)=>{for(let i=0;i<A.length-1;i++)for(let j=0;j<B.length-1;j++){const x=cross(A[i],A[i+1],B[j],B[j+1]);if(x&&Math.hypot(x[0],x[1])>1e-3)return x}return null};
+/* the ball climbs out along lines it will draw again later, changing rings only where they cross, then draws each ring from the largest in */
+function vortexTrack(){const R=vrings(),last=R.length-1,X=R.slice(0,-1).map((L,j)=>meet(L,R[j+1])||R[j+1][0]),start=onRing(R[last],[0,0]).p,o=[[0,0]];let at=start;
+ for(let j=last;j>0;j--){o.push(...walk(R[j],at,X[j-1]));at=X[j-1]}
+ for(let j=0;j<=last;j++){o.push(...walk(R[j],at,j<last?X[j]:at,true));if(j<last)at=X[j]}
+ return o.filter((p,i)=>!i||Math.hypot(p[0]-o[i-1][0],p[1]-o[i-1][1])>1e-6)}
+function drawVortex(c,W,T,amp,live){const {n:N}=S.vx,R=vrings(),sc=W*(N<=12?.405:.47),X=q=>W/2+q[0]*sc,Y=q=>W/2-q[1]*sc,cols=['#c3e3a1','#8fd9b0','#5cc4c0','#5cb7d8','#7aa5e6','#a6b8f0'],big=R.length===1;c.save();c.lineJoin='round';c.lineCap='round';const base=c.globalAlpha,path=L=>{c.beginPath();L.forEach(p=>c.lineTo(X(p),Y(p)));c.stroke()};
+ for(let j=R.length-1;j>=0;j--){const u=j/R.length;c.lineWidth=W/(N<=36?230+260*u:620);if(big&&N>36){const n=Math.ceil(R[0].length/6);for(let k=0;k<6;k++){c.globalAlpha=base*(.4+.4*amp);c.strokeStyle=cols[k];path(R[0].slice(k*n,(k+1)*n+1))}}else{c.globalAlpha=base*(.42+.5*amp)*(1-.55*u);c.strokeStyle=cols[Math.floor(u*5.999)];path(R[j])}}
+ if(live&&amp>.05){const L=R[0],ln=[0];for(let i=1;i<L.length;i++)ln.push(ln[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));const tot=ln.at(-1),pt=d=>{d=((d%tot)+tot)%tot;let i=1;while(ln[i]<d)i++;const t=(d-ln[i-1])/(ln[i]-ln[i-1]||1);return [L[i-1][0]+(L[i][0]-L[i-1][0])*t,L[i-1][1]+(L[i][1]-L[i-1][1])*t]},h=T*.5;c.strokeStyle='#f3ffe6';c.lineWidth=W/170;for(let k=0;k<26;k++){const a=pt(h-k*.028),b=pt(h-(k+1)*.028);c.globalAlpha=amp*(1-k/26)*.9;c.beginPath();c.moveTo(X(a),Y(a));c.lineTo(X(b),Y(b));c.stroke()}}
+ c.globalAlpha=base;if(N<=36)for(let i=1;i<=N;i++){const q=vp(i,N),three=N===9&&i%3===0;c.fillStyle=three?'#c3e3a1':'#bfe6ea';c.beginPath();c.arc(X(q),Y(q),W*(N<=12?.009:.006),0,TAU);c.fill();if(N<=12){c.font=`500 ${W*.045|0}px Commissioner,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(i,W/2+q[0]*W*.452,W/2-q[1]*W*.452)}}c.restore()}
+DRAW.vortex=()=>{ground(c2,W,'#0b4650','#03222b');drawVortex(c2,W,T,act,true)};
+const drawVx=()=>{const v=S.vx,f=(id,val,min,max,txt)=>{const e=$('#'+id);e.value=val;e.style.setProperty('--p',(val-min)/(max-min)*100+'%');e.nextElementSibling.textContent=txt};f('vxn',VN.indexOf(v.n),0,VN.length-1,v.n);f('vxm',v.m,2,60,'×'+v.m);f('vxr',v.r,1,40,nest(v.n)?v.r:'1')};
+
+/* ---------- breathing light ---------- */
+const BREATH={even:['5, 5',5,0,5,0],calm:['4, 6',4,0,6,0],box:['Box 4',4,4,4,4],long:['4, 7, 8',4,7,8,0]};
+const BWHY={even:'In for 5, out for 5. Six breaths a minute.',calm:'In for 4, out for 6. A longer out-breath settles you.',box:'In, hold, out, hold, 4 seconds each.',long:'In for 4, hold for 7, out for 8.'};
+let bT=0,bWord='';
+function breathe(dt){const on=S.breath.on;if(!on){if(bWord||bT){bT=0;bWord='';$('#glow').style.opacity=0;$('#fsg').style.opacity=0;$('#bw').textContent='';$('#fsw').textContent=''}return}
+ const [,a,h,b,g]=BREATH[S.breath.pat],t=a+h+b+g;bT=(bT+dt)%t;let v,w;if(bT<a){v=.5-.5*Math.cos(Math.PI*bT/a);w='Breathe in'}else if(bT<a+h){v=1;w='Hold'}else if(bT<a+h+b){v=.5+.5*Math.cos(Math.PI*(bT-a-h)/b);w='Breathe out'}else{v=0;w='Rest'}
+ $('#glow').style.opacity=(v*S.breath.amt).toFixed(3);if(FS)$('#fsg').style.opacity=(v*S.breath.amt*.45).toFixed(3);if(!S.breath.words)w='';if(w!==bWord){bWord=w;$('#bw').textContent=w;$('#fsw').textContent=w}}
+const spaceWas=PAN.space;PAN.space=()=>spaceWas()+`<section><h3>Breathing light</h3>${sw('bron','The background breathes with you',S.breath.on)}${seg('brp',Object.fromEntries(Object.entries(BREATH).map(([k,v])=>[k,v[0]])),S.breath.pat)}<p class="soft gap">${BWHY[S.breath.pat]}</p>${rng('bra','Strength',S.breath.amt,.2,1,.05,pc(S.breath.amt))}${sw('brw','Show the words',S.breath.words)}</section>`;
+
+/* ---------- presets and journeys panel ---------- */
+PAN.saved=()=>`${seg('lib',{sounds:'Sounds',journeys:'Journeys'},S.lib)}<div class="gap">${S.lib==='journeys'?jpanel():spanel()}</div>`;
+const spanel=()=>`<form class="save" id="sf"><input id="sn" maxlength="40" placeholder="Name this sound" aria-label="Name this sound"><button>Save</button></form>${S.saved.length?`<section><h3>Yours</h3>${S.saved.map((p,i)=>row('y:'+p.name,'mine',i,p.name,desc(p),`<button class="del" data-act="del" data-v="${i}" aria-label="Delete ${esc(p.name)}">Delete</button>`)).join('')}</section>`:''}<section><h3>Library</h3><input id="ps" type="search" autocomplete="off" placeholder="Search ${BUILT.length} presets" aria-label="Search presets" value="${esc(PQ)}"><div id="pgs" role="group" aria-label="Preset groups">${['Favourites','Recent',...PG].map(g=>`<button data-act="pg" data-v="${g}" aria-pressed="${!PQ&&S.pg===g}">${g}</button>`).join('')}</div><div id="pl">${plist()}</div></section>`;
+const byId=id=>{const t=id.slice(2);if(id[0]==='b'){const i=BUILT.findIndex(p=>p[0]===t);return i<0?'':row(id,'built',i,t,BUILT[i][1])}if(id[0]==='y'){const i=S.saved.findIndex(p=>p.name===t);return i<0?'':row(id,'mine',i,t,desc(S.saved[i]))}const own=id[0]==='k',a=own?S.jmine:JOURN,i=a.findIndex(j=>j.name===t);return i<0?'':row(id,'jplay',(own?'k':'j')+i,t,'Journey, '+jnote(a[i]))};
+function plist(){const q=PQ.trim().toLowerCase().split(/\s+/).filter(Boolean);if(q.length){const hit=s=>q.every(w=>s.toLowerCase().includes(w));return (BUILT.map((p,i)=>hit(p[0]+' '+p[1]+' '+GOF.get(p)+' '+AIM[p[0]])?row('b:'+p[0],'built',i,p[0],p[1]):'').join('')+JOURN.map((j,i)=>hit(j.name+' '+j.note+' journey '+AIM['j:'+j.name])?row('j:'+j.name,'jplay','j'+i,j.name,'Journey, '+jnote(j)):'').join(''))||'<p class="soft gap">Nothing matches. Try a number such as 136, or a word such as theta.</p>'}
+ if(S.pg==='Favourites')return S.fav.map(byId).join('')||'<p class="soft gap">Tap the star beside any preset or journey to keep it here.</p>';if(S.pg==='Recent')return S.rec.map(byId).join('')||'<p class="soft gap">Presets and journeys you play will appear here.</p>';
+ return (BUILTIN[S.pg]||BUILTIN.Meditate).map(p=>row('b:'+p[0],'built',BUILT.indexOf(p),p[0],p[1])).join('')}
+const jpanel=()=>{const d=S.jdraft;return `${S.jmine.length?`<section><h3>Yours</h3>${S.jmine.map((j,i)=>row('k:'+j.name,'jplay','k'+i,j.name,jnote(j),`<button class="del" data-act="jedit" data-v="${i}">Edit</button>`)).join('')}</section>`:''}<section><h3>Library</h3>${JOURN.map((j,i)=>row('j:'+j.name,'jplay','j'+i,j.name,jnote(j))).join('')}</section>
+ <section><h3>Make your own</h3><p class="soft">Find a sound you like, add it as a step, then find the next. The app glides from one to the other.</p>${d.steps.map((s,i)=>`<div class="stp"><div><b>${i+1}</b><span>${esc(sums(s.p))}</span></div><div class="stn"><label>Stay <input type="number" inputmode="decimal" min="0" max="180" step="0.5" value="${s.hold}" data-j="hold" data-i="${i}"> min</label>${i<d.steps.length-1?`<label>Glide <input type="number" inputmode="decimal" min="0" max="60" step="0.5" value="${s.glide}" data-j="glide" data-i="${i}"> min</label>`:''}<button data-act="jup" data-v="${i}" ${i?'':'disabled'} aria-label="Move step ${i+1} up">Up</button><button data-act="jrm" data-v="${i}" aria-label="Remove step ${i+1}">Remove</button></div></div>`).join('')}
+ <button class="pill gap" data-act="jadd">Add the sound you hear now</button>${d.steps.length>1?`<form class="save gap" id="jf"><input id="jn" maxlength="40" placeholder="Name this journey" aria-label="Name this journey" value="${esc(d.name)}"><button>Save</button></form><p class="soft gap">${mins(jmin(d))} in all.</p>`:''}${d.steps.length?`<button class="pill" data-act="jclr">${d.edit!=null?'Delete this journey':'Clear the steps'}</button>`:''}</section>`};
+
+/* ---------- looks ---------- */
+const SKINS={lake:'Original',glass:'Glass',material:'Material',retro:'Retro'};
+function dress(){queueMicrotask(()=>fitHz());if(NAT)NAT.tint({lake:'#07353e',glass:'#052b35',material:'#0e1513',retro:'#1f4fa3'}[S.skin]||'#07353e');const b=document.body;b.dataset.skin=S.skin;b.classList.toggle('float',S.round);if(S.skin==='material'&&!$('#rf')){const l=document.createElement('link');l.id='rf';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300..700&display=swap';document.head.append(l)}}
+
+/* ---------- full screen ---------- */
+async function full(on=!FS){FS=on;document.body.classList.toggle('full',on);if(NAT)NAT.full(on);else if(on){try{await document.documentElement.requestFullscreen?.()}catch{}try{wake=await navigator.wakeLock?.request('screen')}catch{}}else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});wake?.release?.();wake=null}drawFs();fit();nudgeBar()}
+const zoomTo=z=>{if(S.view!=='water'&&S.view!=='sand')return;S.zm[S.view]=Math.round(clamp(z,.3,5)*100)/100;drawFs();nudgeBar();keep()};
+addEventListener('wheel',e=>{if(!FS)return;e.preventDefault();zoomTo(S.zm[S.view]*Math.exp(-e.deltaY*.002))},{passive:false});
+{const pts=new Map;let d0=0,z0=1;const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)},off=e=>{pts.delete(e.pointerId)};addEventListener('pointerdown',e=>{if(!FS)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){d0=dist();z0=S.zm[S.view]||1}});addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&d0)zoomTo(z0*dist()/d0)});addEventListener('pointerup',off);addEventListener('pointercancel',off)}
+let wake=null,barT;const nudgeBar=()=>{const b=$('#fsb');b.classList.add('on');clearTimeout(barT);barT=setTimeout(()=>b.classList.remove('on'),3200)};
+const drawFs=()=>{$('#fsb').innerHTML=`<button data-act="play">${playing?'Pause':'Play'}</button><button data-act="sing">${singV?'Stop singing':'Sing'}</button><span><button data-act="vprev" aria-label="Previous visual">‹</button><b>${VIEWS[S.view]}</b><button data-act="vnext" aria-label="Next visual">›</button></span>${S.view==='water'||S.view==='sand'?`<span><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><b>${Math.round(S.zm[S.view]*100)}%</b><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></span>`:''}<button data-act="full">Exit</button>`};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&FS)full(false);else fit()});
+document.addEventListener('pointermove',()=>FS&&nudgeBar());document.addEventListener('pointerdown',()=>FS&&nudgeBar());
+document.addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range])'))return;if(e.key==='Escape'&&FS)full(false);else if((e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey&&!document.querySelector('dialog[open]'))full()});
+
+/* ---------- the Mac app window ---------- */
+let DK=null,dkS='';window.claude?.use?.('desktop').then(async d=>{DK=d;if(!d)return;if(d.app){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.beginPath();x.roundRect(12,12,232,232,54);x.fillStyle='#07353e';x.fill();x.strokeStyle='#a9783f';x.lineWidth=24;x.beginPath();x.arc(128,128,78,0,TAU);x.stroke();x.fillStyle='#1c7a74';x.beginPath();x.arc(128,128,66,0,TAU);x.fill();x.strokeStyle='#c3e3a1';x.lineWidth=5;for(const r of [18,36,54]){x.beginPath();x.arc(128,128,r,0,TAU);x.stroke()}d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}else{dkS=await d.install?.state().catch(()=>'')||'';drawDlg()}}).catch(()=>{});
+
+/* ---------- actions ---------- */
+const redo=k=>{drawPanel(k);keep()};
+Object.assign(ACT,{
+ fav:id=>{S.fav=isFav(id)?S.fav.filter(x=>x!==id):[id,...S.fav];redo('saved')},lib:v=>{S.lib=v;redo('saved')},
+ jplay:v=>{const own=v[0]==='k',j=(own?S.jmine:JOURN)[v.slice(1)];startJ(j,(own?'k:':'j:')+j.name)},
+ jadd(){if(S.jdraft.steps.length>=24)return toast('A journey can hold 24 steps');S.jdraft.steps.push({hold:3,glide:1,p:snap()});redo('saved')},jrm:v=>{S.jdraft.steps.splice(v,1);redo('saved')},jup:v=>{const a=S.jdraft.steps;[a[v-1],a[v]]=[a[v],a[v-1]];redo('saved')},
+ jclr(){const d=S.jdraft;if(d.edit!=null){const [j]=S.jmine.splice(d.edit,1),at=d.edit;toast(`Deleted ${j.name}`,()=>{S.jmine.splice(at,0,j);redo('saved')})}S.jdraft={name:'',steps:[]};redo('saved')},jedit:v=>{S.jdraft={...clone(S.jmine[v]),edit:+v};redo('saved');$('#jn')?.scrollIntoView({block:'center'})},
+ sesx(){const m=!!M;J=M=null;drawBeads();if(!m)quiet(3,false);drawSes();room();every()},
+ mn:v=>{S.mala.n=+v;redo('numbers')},mgo(){startM();drawPanel('numbers')},
+ cup:v=>{S.person.up=+v;redo('numbers')},cgo(){S.nid='';load({...clone(base),view:S.view,layers:chord(chart(),S.person.up),space:sp('temple',.42)})},
+ dgo(){const n=dayOf(DAY||today()).n,h=toneOf(n);S.nid='';load({...clone(base),view:S.view,layers:[lay(null,autoV(h),{hz:h}),lay(null,autoV(h*2)*.5,{hz:h*2})],space:sp('temple',.4)})},dtoday(){DAY='';drawPanel('numbers')},
+ nr:v=>tune(nearRoot(cur().hz,+v)),nt:v=>tune(ROOT*v),vgo(){ACT.view('vortex');$('#vessel').scrollIntoView({block:'center',behavior:S.calm?'auto':'smooth'})},
+ bron(){S.breath.on=!S.breath.on;bT=0;redo('space')},brp:v=>{S.breath.pat=v;bT=0;redo('space')},brw(){S.breath.words=!S.breath.words;redo('space')},
+ skin:v=>{S.skin=v;dress();drawDlg();keep()},round(){S.round=!S.round;dress();drawDlg();keep()},bells(){S.bells=!S.bells;drawDlg();keep()},info(){S.info=!S.info;drawDlg();redo('numbers')},aim(){S.aim=!S.aim;drawDlg();redo('saved')},rd:v=>{S.rd=+v;redo('numbers')},dig(){S.dig=!S.dig;drawDlg();drawRead();keep()},letters:v=>{S.letters=v;drawDlg();redo('numbers')},
+ tend:v=>{S.tend=v;drawDlg();keep()},fold:v=>{S.fold[v]=!S.fold[v];folds();keep()},full:()=>full(),zoom:v=>zoomTo(S.zm[S.view]*(v>0?1.2:1/1.2)),vnext:()=>hop(1),vprev:()=>hop(-1),
+ async inst(){const r=await DK.install[dkS==='installed'&&DK.install.open?'open':'request']().catch(()=>'');if(r==='installed')dkS=r;drawDlg()}});
+const hop=d=>{const k=Object.keys(VIEWS);ACT.view(k[(k.indexOf(S.view)+d+k.length)%k.length]);if(FS){drawFs();fit();nudgeBar()}};
+const XIN={ses:v=>{if(!J)return;J.pos=v*J.total;J.done=-1;J.k=-1;jtick();drawSes()},mgap:(v,o)=>{S.mala.gap=v;if(M)M.gap=v;o.textContent=v+' s';$('#mt').textContent=malaT()},bra:(v,o)=>{S.breath.amt=v;o.textContent=pc(v)},xf:(v,o)=>{S.xfade=v;o.textContent=v?v+' s':'None'},
+ vxn:(v,o)=>{S.vx.n=VN[v];o.textContent=VN[v];drawVx();if($('#export').open){drawExport();preview()}},vxm:(v,o)=>{S.vx.m=v;o.textContent='×'+v;drawVx();if($('#export').open)preview()},vxr:(v,o)=>{S.vx.r=v;o.textContent=v;drawVx();if($('#export').open)preview()}};
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='pn'||t.id==='pd'){S.person[t.id==='pn'?'name':'dob']=t.value;$('#cht').innerHTML=chartHtml(chart(),S.person.up?1:0);keep()}else if(t.id==='dd'&&t.value){DAY=t.value;$('#dayb').innerHTML=dayHtml(DAY,dayOf(DAY))}else if(t.dataset.j){S.jdraft.steps[t.dataset.i][t.dataset.j]=clamp(+t.value||0,0,180);keep()}else if(t.id==='jn'){S.jdraft.name=t.value;keep()}});
+document.addEventListener('change',e=>{if(e.target.id==='dd')drawPanel('numbers');if(e.target.dataset.j)drawPanel('saved')});
+document.addEventListener('submit',e=>{if(e.target.id!=='jf')return;const d=S.jdraft,name=$('#jn').value.trim()||`Journey ${S.jmine.length+1}`,j={name,steps:clone(d.steps)};d.edit!=null?S.jmine[d.edit]=j:S.jmine.unshift(j);S.jdraft={name:'',steps:[]};toast(`Saved ${name}`);redo('saved')});
+dress();
+setTimeout(()=>SHELL?.ready(REL.build),300);window.tarn={sleep(v){DOZE=v},toggle(){singV?sing(false):play()},pause(){singV?sing(false):playing&&play(false)},play(){if(!playing&&!singV)play(true)},back(){const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(FS){full(false);return true}return false}};
+all();fit();requestAnimationFrame(frame);
+}
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+out/
+site/
+built/
+files/
+*.keystore
+*.jks
+*.png.part
+__pycache__/
+.DS_Store

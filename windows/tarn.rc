@@ -1,0 +1,15 @@
+#include "build.h"
+1 ICON "tarn.ico"
+1 24 "tarn.manifest"
+101 RCDATA "index.html"
+102 RCDATA "fonts.css"
+103 RCDATA "commissioner.woff2"
+104 RCDATA "roboto-flex.woff2"
+105 RCDATA "WebView2Loader.dll"
+1 VERSIONINFO
+FILEVERSION TARN_V
+PRODUCTVERSION TARN_V
+{
+ BLOCK "StringFileInfo" { BLOCK "040904b0" { VALUE "FileDescription", "Tarn" VALUE "ProductName", "Tarn" VALUE "FileVersion", TARN_VS VALUE "ProductVersion", TARN_VS VALUE "OriginalFilename", "Tarn.exe" } }
+ BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
+}

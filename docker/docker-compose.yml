@@ -1,0 +1,9 @@
+services:
+  tarn:
+    image: IMAGE
+    container_name: tarn
+    ports:
+      - "8432:8080"
+    restart: unless-stopped
+    environment:
+      TARN_AUTO_UPDATE: "on"   # the page updates itself; "off" keeps it as it is
