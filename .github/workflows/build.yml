@@ -1,0 +1,132 @@
+# Every change to the main branch becomes a new version of Tarn everywhere:
+# the web page, the Update button in the apps, the app downloads, and the Docker image.
+name: Build Tarn
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', LICENSE]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tarn-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.n.outputs.build }}
+      version: ${{ steps.n.outputs.version }}
+      home: ${{ steps.n.outputs.home }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: n
+        run: |
+          B=$((100 + GITHUB_RUN_NUMBER)); O=$(echo "$GITHUB_REPOSITORY_OWNER" | tr A-Z a-z); R=${GITHUB_REPOSITORY#*/}
+          [ "$(echo "$R" | tr A-Z a-z)" = "$O.github.io" ] && H="https://$O.github.io/" || H="https://$O.github.io/$R/"
+          { echo "build=$B"; echo "version=$(cat VERSION).$B"; echo "home=$H"; } | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 tests/page.py
+
+  android:
+    needs: plan
+    runs-on: ubuntu-latest
+    env: &env
+      TARN_BUILD: ${{ needs.plan.outputs.build }}
+      TARN_VERSION: ${{ needs.plan.outputs.version }}
+      TARN_HOME: ${{ needs.plan.outputs.home }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        env:
+          KEY: ${{ secrets.TARN_KEYSTORE }}
+          TARN_KEYSTORE_PASSWORD: ${{ secrets.TARN_KEYSTORE_PASSWORD }}
+        run: |
+          export TARN_KEYSTORE=$RUNNER_TEMP/key TARN_KEYSTORE_PASSWORD
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > "$TARN_KEYSTORE"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            TARN_KEYSTORE_PASSWORD=testing; keytool -genkeypair -keystore "$TARN_KEYSTORE" -storepass testing -alias t -keyalg RSA -validity 9 -dname CN=Test
+          else echo "::error::Add the secrets TARN_KEYSTORE and TARN_KEYSTORE_PASSWORD first. See SETUP.md."; exit 1; fi
+          bash android/build.sh; rm -f "$TARN_KEYSTORE"
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: android/out/Tarn.apk }
+
+  windows-build:
+    needs: plan
+    runs-on: ubuntu-latest
+    env: *env
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install ziglang==0.17.1 && bash windows/build.sh
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: windows/out/Tarn.exe }
+
+  windows-test:
+    needs: [plan, windows-build]
+    runs-on: windows-latest
+    env: *env
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: built }
+      - run: python tests/app.py "%LOCALAPPDATA%/Tarn" built/Tarn.exe
+        shell: cmd
+        env: { TARN_SHOT: windows.png }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: picture-windows, path: windows.png, if-no-files-found: ignore }
+
+  mac:
+    needs: plan
+    runs-on: macos-latest
+    env: *env
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash mac/build.sh
+      - run: python3 tests/app.py "~/Library/Application Support/Tarn" mac/out/Tarn.app/Contents/MacOS/Tarn
+        env: { TARN_SHOT: mac.png }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: picture-mac, path: mac.png, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: mac/out/Tarn-Mac.zip }
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [plan, android, windows-test, mac]
+    runs-on: ubuntu-latest
+    permissions: { contents: write, packages: write, pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
+    env: *env
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: '{android,windows,mac}', merge-multiple: true, path: files }
+      - run: python3 tools/site.py site
+      - run: cp LICENSE THIRD_PARTY.md files/
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ github.token }}' }
+      - name: Docker image
+        run: |
+          I=ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr A-Z a-z)
+          docker buildx build --platform linux/amd64,linux/arm64 --build-arg TARN_BUILD --build-arg TARN_HOME -f docker/Dockerfile -t "$I:latest" -t "$I:$TARN_VERSION" --push .
+          sed "s#IMAGE#$I:latest#" docker/docker-compose.yml > files/docker-compose.yml
+      - name: Downloads
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view "v$TARN_VERSION" > /dev/null 2>&1 || gh release create "v$TARN_VERSION" --target "$GITHUB_SHA" --title "Tarn $TARN_VERSION" --notes-file NOTES.txt --latest
+          gh release upload "v$TARN_VERSION" files/* --clobber
+      # Last, so the Update button never offers something that is not there yet.
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: pages
+        uses: actions/deploy-pages@v5
