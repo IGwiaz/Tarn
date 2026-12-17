@@ -24,6 +24,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .seg button{flex:1 1 auto;padding:0 8px;border-radius:19px;color:var(--fog);min-height:40px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--reed);color:var(--onreed)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* while one tone is being set, the controls wear its colour */
+body .mine .seg button[aria-pressed=true]{background:var(--c);color:#04252c}h3 small{font-size:15px;font-weight:400;color:var(--fog);margin-left:8px}
 </style></head><body>
 <div id="glow" aria-hidden="true"></div>
 <style>
@@ -168,7 +170,7 @@ header{padding:12px 24px 0}#stage{grid-row:2;justify-content:center;overflow:hid
 .star{flex:none;width:44px;display:grid;place-content:center;color:var(--fog);opacity:.75}.star svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round}.star[aria-pressed=true]{color:var(--lichen);opacity:1}.star[aria-pressed=true] svg{fill:currentColor}
 .why{color:var(--fog);font-size:15px;margin:8px 0 12px;padding:10px 14px;background:var(--hov);border-radius:12px}.why b{color:var(--mist);font-weight:600}
 .in{width:100%;background:var(--well);border:0;border-radius:12px;padding:0 14px;height:48px;font-size:16px;color:var(--mist);color-scheme:dark}.lab+.in{margin-bottom:2px}
-.pill{background:var(--fern);border-radius:22px;padding:0 16px;font-size:15px}.pill:hover{background:var(--reed)}
+.pill{background:var(--fern);border-radius:22px;padding:0 16px;font-size:15px}.pill:hover{background:var(--reed)}.who{display:flex;flex-wrap:wrap;gap:6px}.who .pill{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px}.who .pill[aria-pressed=true]{background:var(--reed);color:var(--onreed)}.who .pill[style][aria-pressed=true]{background:var(--c);color:#04252c}.who .pill[style][aria-pressed=true] i{--c:#04252c}.who i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c)}.who i.own{background:var(--c)}
 .go.gap,.pill.gap{margin-top:14px}.cht{margin:14px 0}.cht>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--fern)}.cht b{font-size:34px;font-weight:300;line-height:1;color:var(--lichen);text-align:center}.cht strong{font-weight:500}.cht .soft{display:block}
 .big{font-size:19px;margin:10px 0 2px}.big b{font-size:30px;font-weight:400;color:var(--lichen);margin-right:4px}.dayr{display:flex;gap:8px;align-items:center}
 .harm.three{grid-template-columns:repeat(3,minmax(0,1fr))}.ngrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ngrid button{background:var(--well);border-radius:10px;height:60px;display:grid;place-content:center;justify-items:center;line-height:1.2;font-size:19px}.ngrid small{font-size:13px;color:var(--fog)}.ngrid .on{background:var(--lichen);color:var(--on)}.ngrid .on small{color:var(--on)}
@@ -534,15 +536,17 @@ const fmt=h=>h>=1000?h.toFixed(h%1?1:0):(Math.abs(h-Math.round(h))<.005?String(M
 /* ---------- sound ---------- */
 let A=null,playing=false,voices=new Map(),bowls=new Map,bref=1,killT; // bowls holds a singing voice for each tone that is being sung
 const care=f=>f<1000?1:f<3500?1-.62*(lg(f/1000)/lg(3.5)):.38; // keeps piercing highs level with the lows
-const beatOf=l=>l.beat??S.beat.hz;
+/* a tone follows the room and the beat of the whole sound, until it is given its own: room, wet, mode or beat */
+const OWN=['room','wet','mode','beat'],beatOf=l=>l.beat??S.beat.hz,modeOf=l=>l.mode??S.beat.mode,roomOf=l=>l.room??S.space.kind,wetOf=l=>l.wet??S.space.mix;
 const WN={sine:1,triangle:.95,square:.42,sawtooth:.45,pulse:.42};
 function audio(){
  if(A){A.x.resume();return A}
  const x=new (window.AudioContext||window.webkitAudioContext)(window.TarnNative?{latencyHint:'balanced'}:{}),g=(v=1)=>{const n=x.createGain();n.gain.value=v;return n};
- A={x,g,tone:g(),pulse:g(),fade:g(0),sleep:g(),bowl:g(),master:g(),wet:g(),an:x.createAnalyser(),eye:x.createAnalyser(),noise:{},conv:null};
+ A={x,g,tone:g(0),one:x.createConstantSource(),fade:g(0),sleep:g(),bowl:g(),master:g(),wet:g(),an:x.createAnalyser(),eye:x.createAnalyser(),noise:{},rooms:new Map,walls:{}};
  const lim=x.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=16;lim.attack.value=.004;lim.release.value=.25;
- A.lfo=x.createOscillator();A.depth=g(0);A.lfo.connect(A.depth).connect(A.pulse.gain);A.lfo.start();
- A.tone.connect(A.pulse).connect(A.fade);A.send=g();A.fade.connect(A.sleep);A.fade.connect(A.send);A.bowl.connect(A.sleep);A.bowl.connect(A.send);
+ A.lfo=x.createOscillator();A.lfo.start();
+ /* one fade opens the dry path and the door of every room together */
+ A.one.connect(A.fade).connect(A.tone.gain);A.one.start();A.tone.connect(A.sleep);A.bowl.connect(A.sleep);
  A.nbus=g();A.nfade=g(0);A.nbus.connect(A.nfade).connect(A.sleep);A.wet.connect(A.sleep);A.eye.fftSize=16384;A.eye.smoothingTimeConstant=0;A.spec=new Float32Array(8192);A.buf=new Float32Array(16384);A.sleep.connect(A.eye);A.sleep.connect(A.master).connect(lim).connect(A.an).connect(x.destination);
  const im=new Float32Array(48),re=new Float32Array(48);for(let n=1;n<48;n++)re[n]=2*Math.sin(Math.PI*n*.2)/(Math.PI*n);A.pw=x.createPeriodicWave(re,im);
  const N=x.sampleRate*7|0,F=x.sampleRate*.5|0;
@@ -557,20 +561,25 @@ const to=(p,v,t=.03)=>p.setTargetAtTime(v,A.x.currentTime,t);
 const setMaster=()=>A&&to(A.master.gain,S.master**2*1.3,.05);
 const setNoise=()=>{if(A)for(const k in A.noise)to(A.noise[k].gain,S.noise[k]**2*1.2,slow(.08))};
 function impulse(sec){const r=A.x.sampleRate,n=sec*r|0,b=A.x.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const t=i/n,a=.75*(1-t)**2+.05,e=Math.exp(-6.9*t)*Math.min(1,i/(r*.012));y+=a*(Math.random()*2-1-y);d[i]=y*e}}return b}
-function setSpace(){if(!A)return;const [,sec]=SPACES[S.space.kind];to(A.wet.gain,S.space.mix**1.3*1.6,slow(.1));
- if(A.kind===S.space.kind)return;A.kind=S.space.kind;const old=A.conv;A.conv=null;
- if(old){to(old.g.gain,0,slow(.15));setTimeout(()=>{try{A.send.disconnect(old.c)}catch{}old.g.disconnect()},1200+XF*2300)}
- if(sec){const c=A.x.createConvolver(),g=A.g(0);c.buffer=impulse(sec);A.send.connect(c);c.connect(g).connect(A.wet);to(g.gain,1,slow(.15));A.conv={c,g}}}
-function setBeat(fresh){if(!A)return;const p=S.beat.mode==='pulse';to(A.lfo.frequency,S.beat.hz);to(A.depth.gain,p?.5:0,slow(.1));to(A.pulse.gain,p?.5:1,slow(.1));if(!fresh&&playing)sync()}
-function kill(v){if(!v)return;to(v.l.gain,0,slow(.04));to(v.r.gain,0,slow(.04));v.o.forEach(o=>o.stop(A.x.currentTime+Math.max(.35,XF*2.3)))}
-function sync(){if(!A)return;for(const [l] of bowls)if(!S.layers.includes(l))bowlOff(l);singSet();if(!playing)return;const bin=S.beat.mode==='binaural',live=S.layers.filter(l=>l.on).length||1;
+/* a room is built when a tone first enters it, and cleared away once its last echo is over */
+function roomFor(k){let q=A.rooms.get(k);if(!q){const c=A.x.createConvolver(),door=A.g(0);c.buffer=A.walls[k]??=impulse(SPACES[k][1]);A.fade.connect(door.gain);door.connect(c).connect(A.wet);A.rooms.set(k,q={c,door})}return q}
+/* v.out is the dry sound of one tone; this sends its share into the tone's own room */
+const share=l=>wetOf(l)**1.3*1.6;
+function enter(v,l,sung){const k=roomOf(l);if(v.k!==k){const w=v.w;if(w){to(w.gain,0,slow(.15));setTimeout(()=>{try{v.out.disconnect(w)}catch{}w.disconnect()},1200+XF*2300)}v.k=k;v.w=null;if(SPACES[k][1]){const q=roomFor(k);v.w=A.g(0);v.out.connect(v.w).connect(sung?q.c:q.door)}}if(v.w)to(v.w.gain,share(l),slow(.1))}
+let clearT;function setSpace(){if(!A)return;sync();clearTimeout(clearT);clearT=setTimeout(()=>{const used=new Set(S.layers.map(roomOf));for(const [k,q] of A.rooms)if(!used.has(k)){try{A.fade.disconnect(q.door.gain)}catch{}q.door.disconnect();q.c.disconnect();A.rooms.delete(k)}},45000+XF*2300)}
+function setBeat(){if(!A)return;to(A.lfo.frequency,S.beat.hz);if(playing)sync()}
+function kill(v){if(!v)return;to(v.l.gain,0,slow(.04));to(v.r.gain,0,slow(.04));[...v.o,...(v.lfo?[v.lfo]:[])].forEach(o=>o.stop(A.x.currentTime+Math.max(.35,XF*2.3)))}
+function sync(){if(!A)return;for(const [l] of bowls)if(!S.layers.includes(l))bowlOff(l);singSet();if(!playing)return;const live=S.layers.filter(l=>l.on).length||1;
  for(const [l,v] of voices)if(!S.layers.includes(l)){kill(v);voices.delete(l)}
- for(const l of S.layers){let v=voices.get(l);
-  if(!v||v.wave!==l.wave||v.bin!==bin){kill(v);const m=A.x.createChannelMerger(2);v={wave:l.wave,bin,l:A.g(0),r:A.g(0),o:[]};
+ for(const l of S.layers){let v=voices.get(l);const bin=modeOf(l)==='binaural';
+  if(!v||v.wave!==l.wave||v.bin!==bin){kill(v);const m=A.x.createChannelMerger(2);v={wave:l.wave,bin,l:A.g(0),r:A.g(0),o:[],out:A.g(),d:A.g(0),e:A.g(0)};
    for(let i=0;i<(bin?2:1);i++){const o=A.x.createOscillator();l.wave==='pulse'?o.setPeriodicWave(A.pw):o.type=l.wave;o.frequency.value=Math.max(.01,l.hz+(bin?(i?.5:-.5)*beatOf(l):0));v.o.push(o)}
-   v.o[0].connect(v.l).connect(m,0,0);v.o[bin?1:0].connect(v.r).connect(m,0,1);m.connect(A.tone);v.o.forEach(o=>o.start());voices.set(l,v)}
+   v.o[0].connect(v.l).connect(m,0,0);v.o[bin?1:0].connect(v.r).connect(m,0,1);m.connect(v.out).connect(A.tone);A.lfo.connect(v.d).connect(v.out.gain);v.e.connect(v.out.gain);v.o.forEach(o=>o.start());voices.set(l,v)}
   v.o.forEach((o,i)=>to(o.frequency,Math.max(.01,l.hz+(bin?(i?.5:-.5)*beatOf(l):0)),J?.2:.02));
-  const a=(l.bal+1)*Math.PI/4,sung=bowls.has(l),q=sung!==!!v.sung?.6:.03,lv=l.on&&!sung?l.vol**2*.75*care(l.hz)*WN[l.wave]/Math.sqrt(live):0;v.sung=sung;to(v.l.gain,lv*Math.cos(a),slow(q));to(v.r.gain,lv*Math.sin(a),slow(q))}}
+  const a=(l.bal+1)*Math.PI/4,sung=bowls.has(l),q=sung!==!!v.sung?.6:.03,lv=l.on&&!sung?l.vol**2*.75*care(l.hz)*WN[l.wave]/Math.sqrt(live):0;v.sung=sung;to(v.l.gain,lv*Math.cos(a),slow(q));to(v.r.gain,lv*Math.sin(a),slow(q));
+  /* tones that share a pulse swell together; one with its own has its own clock */
+  const pulse=modeOf(l)==='pulse',alone=pulse&&l.beat!=null;if(alone&&!v.lfo){v.lfo=A.x.createOscillator();v.lfo.frequency.value=Math.abs(beatOf(l));v.lfo.connect(v.e);v.lfo.start()}if(alone)to(v.lfo.frequency,Math.abs(beatOf(l)));
+  to(v.d.gain,pulse&&!alone?.5:0,slow(.1));to(v.e.gain,alone?.5:0,slow(.1));to(v.out.gain,pulse?.5:1,slow(.1));enter(v,l)}}
 function ramp(p,v,s){const t=A.x.currentTime,c=p.value;p.cancelScheduledValues(t);p.setValueAtTime(c,t);p.linearRampToValueAtTime(v,t+s)}
 const air=()=>{const on=playing||bowls.size;ramp(A.nfade.gain,on?1:0,on?Math.max(S.fade+.05,XF):Math.max(.9,XF))};
 /* Each tone is steady, sung or silent. Play holds every tone that is not being sung; if all of them are sung, it takes over from the bowls */
@@ -584,13 +593,13 @@ function shown_(){air();every(playing);drawPlay();drawRead();drawChips();if(FS)d
 let held=null;
 function rest(){if(!A)return;if(playing||bowls.size)held={L:[...bowls.keys()],steady:playing};for(const [l] of bowls)bowlOff(l);tones(false);shown_()}
 function carryOn(){const h=held,L=h?.L.filter(l=>S.layers.includes(l));held=null;if(L?.length)singers(L,{steady:h.steady});else play(true)}
-const bowlHz=(l=cur())=>{let h=l.hz*2**S.bowl.shift;while(h<55)h*=2;while(h>2200)h/=2;return h};
+const bowlHz=(l=cur())=>{let h=l.hz*2**S.bowl.shift;while(h<20)h*=2;while(h>12000)h/=2;return h}; // a bowl sings the very pitch shown, as far as ears reach
 let hitAt=-99;
 const strike=(mul=1)=>tap(bowlHz()*mul);
-function tap(hz,lv=1,wait=0){const a=audio(),x=a.x,t=x.currentTime+.01+wait,m=MATS[S.bowl.mat],soft=S.bowl.mallet==='felt',long=clamp((256/hz)**.45,.45,1.7),v=S.bowl.vol**2*.55*care(hz)*lv;
- m.p.forEach(([r,pl,s],i)=>{const f=hz*r;if(f>15000)return;const e=a.g(0),T=s*long,amp=v*pl*(soft?Math.exp(-i*.75):1);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(amp,t+(soft?.016:.003));e.gain.exponentialRampToValueAtTime(amp*.001,t+T);e.gain.linearRampToValueAtTime(0,t+T+.05);e.connect(a.bowl);
+function tap(hz,lv=1,wait=0,l=cur()){const a=audio(),out=a.g(),k=roomOf(l),x=a.x,t=x.currentTime+.01+wait,m=MATS[S.bowl.mat],soft=S.bowl.mallet==='felt',long=clamp((256/hz)**.45,.45,1.7),v=S.bowl.vol**2*.55*care(hz)*lv;
+ m.p.forEach(([r,pl,s],i)=>{const f=hz*r;if(f>15000)return;const e=a.g(0),T=s*long,amp=v*pl*(soft?Math.exp(-i*.75):1);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(amp,t+(soft?.016:.003));e.gain.exponentialRampToValueAtTime(amp*.001,t+T);e.gain.linearRampToValueAtTime(0,t+T+.05);e.connect(out);
   for(const d of m.split?[-1,1]:[0]){const o=x.createOscillator(),g=a.g(d?.5+.12*d:1);o.frequency.value=f*(1+d*m.split/2);o.connect(g).connect(e);o.start(t);o.stop(t+T+.1)}});
- const b=x.createBufferSource(),bp=x.createBiquadFilter(),bg=a.g(v*(soft?.1:.4));b.buffer=a.hit;bp.type='bandpass';bp.frequency.value=soft?500:Math.min(5200,hz*7);bp.Q.value=.8;b.connect(bp).connect(bg).connect(a.bowl);b.start(t);hitAt=performance.now()/1000}
+ const b=x.createBufferSource(),bp=x.createBiquadFilter(),bg=a.g(v*(soft?.1:.4));b.buffer=a.hit;bp.type='bandpass';bp.frequency.value=soft?500:Math.min(5200,hz*7);bp.Q.value=.8;b.connect(bp).connect(bg).connect(out);out.connect(a.bowl);if(SPACES[k][1])out.connect(a.g(share(l))).connect(roomFor(k).c);b.start(t);hitAt=performance.now()/1000}
 /* a bowl rings in four lobes, so it wavers four times for each trip round the rim */
 const singBeat=()=>S.bowl.spd*4,hz1=v=>v.toFixed(v<1?2:1)+' Hz';
 const turn=p=>{const c=A.x.createOscillator(),w=A.x.createPeriodicWave(new Float32Array([0,Math.sin(p)]),new Float32Array([0,Math.cos(p)]),{disableNormalization:true});c.setPeriodicWave(w);return c};
@@ -599,7 +608,7 @@ const place_=l=>Math.max(0,S.layers.indexOf(l))*.382%1;
 function bowlOn(l,tapped,wait){const a=A,x=a.x,m=MATS[S.bowl.mat],g=a.g(0),am=a.g(1),pan=x.createStereoPanner(),ears=x.createChannelMerger(2),o=[],k=[],p=place_(l)*TAU,hz=bowlHz(l);
  m.p.slice(0,3).forEach(([r,lv],i)=>{if(hz*r>15000)return;[-1,1].forEach(d=>{const q=x.createOscillator(),n=a.g(i?0:.7);q.frequency.value=hz*r+d*singBeat()/2;q.connect(n).connect(ears,0,d<0?0:1);q.start();o.push([q,r,d]);if(i)k.push([n,lv*.13])})});
  const l1=turn(p*4),l2=turn(p),d1=a.g(0),d2=a.g(0);l1.connect(d1).connect(am.gain);l2.connect(d2).connect(pan.pan);l1.start();l2.start();ears.connect(g).connect(am).connect(pan).connect(a.bowl);
- bowls.set(l,{g,am,pan,d1,d2,l1,l2,o,k,hz,at:x.currentTime+wait,rise:tapped?slow(.8):slow(wait||!J&&!XF?2.2:1.4)});if(tapped)tap(hz,(l.vol/bref)/Math.sqrt(Math.max(1,bowls.size)),wait)}
+ bowls.set(l,{out:pan,g,am,pan,d1,d2,l1,l2,o,up:k,hz,at:x.currentTime+wait,rise:tapped?slow(.8):slow(wait||!J&&!XF?2.2:1.4)});if(tapped)tap(hz,(l.vol/bref)/Math.sqrt(Math.max(1,bowls.size)),wait,l)}
 function bowlOff(l){const v=bowls.get(l);if(!v)return;bowls.delete(l);const t=A.x.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,slow(.7));[...v.o.map(q=>q[0]),v.l1,v.l2].forEach(q=>q.stop(t+5+XF*2.3))}
 /* makes exactly these tones sing. Tapped bowls are woken from low to high, like a hand passing along a row */
 function singers(L,{steady=playing,tapped=false,fresh=false}={}){audio();for(const [l] of bowls)if(fresh||!L.includes(l))bowlOff(l);
@@ -610,7 +619,7 @@ function singAll(){const L=heardLayers();held=null;if(!L.length)return toast('Un
 function singOne(i){const l=S.layers[i];if(!l)return;held=null;const L=[...bowls.keys()];bowls.has(l)?singers(L.filter(q=>q!==l)):(l.on=true,singers([...L,l],{tapped:tapStart()}))}
 /* level, balance and mute belong to the tone; the more bowls, the softer each one and its upper ringing */
 function singSet(t=.1){if(!A||!bowls.size)return;const b=S.bowl,n=heardLayers().filter(l=>bowls.has(l)).length||1,now=A.x.currentTime;for(const [l,v] of bowls){const at=Math.max(now,v.at),q=now<v.at+v.rise*3?v.rise:Math.max(t,slow(.1)),lv=l.on?b.slev**2*.36*care(bowlHz(l))*Math.min(1.5,l.vol/bref)/Math.sqrt(n):0;
-  v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(lv,at,q);to(v.l1.frequency,singBeat(),.2);to(v.l2.frequency,b.spd,.2);to(v.am.gain,1-.3*b.mov,.2);to(v.d1.gain,.3*b.mov,.2);to(v.d2.gain,.65*b.mov*(1-Math.abs(l.bal)),.2);to(v.pan.pan,l.bal,.2);v.k.forEach(([g,x])=>to(g.gain,x/Math.sqrt(n),.4))}singTune(.2);drawRead();$('#chips').style.setProperty('--turn',(1/b.spd).toFixed(2)+'s')}
+  v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(lv,at,q);to(v.l1.frequency,singBeat(),.2);to(v.l2.frequency,b.spd,.2);to(v.am.gain,1-.3*b.mov,.2);to(v.d1.gain,.3*b.mov,.2);to(v.d2.gain,.65*b.mov*(1-Math.abs(l.bal)),.2);to(v.pan.pan,l.bal,.2);v.up.forEach(([g,x])=>to(g.gain,x/Math.sqrt(n),.4));enter(v,l,true)}singTune(.2);drawRead();$('#chips').style.setProperty('--turn',(1/b.spd).toFixed(2)+'s')}
 function singTune(t=.05){for(const [l,v] of bowls){v.hz=bowlHz(l);v.o.forEach(([q,r,d])=>to(q.frequency,v.hz*r+d*singBeat()/2,t))}}
 let evT;function every(now){clearInterval(evT);if((playing||bowls.size)&&S.bowl.every&&!M){if(now)strike();evT=setInterval(()=>strike(),S.bowl.every*1000)}}
 /* sleep timer */
@@ -687,7 +696,7 @@ function drawRim(){const m=MATS[S.bowl.mat].c;
 /* the reading shrinks to fit its row, whatever the typeface or the number */
 const fitHz=()=>{const e=$('#hz'),room=$('#hzw').clientWidth-$('#hzw span').offsetWidth-10;e.style.fontSize='';e.style.width='0';let w=e.scrollWidth+3;if(room>40&&w>room){e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*room/w+'px';w=Math.min(room,e.scrollWidth+3)}e.style.width=w+'px'};document.fonts?.ready.then(()=>fitHz());document.fonts?.addEventListener?.('loadingdone',()=>fitHz());addEventListener('resize',()=>fitHz());
 function drawRead(force){const l=cur(),n=near(l.hz),c=Math.round(n.c*10)/10;if(force||document.activeElement!==$('#hz'))$('#hz').value=comma(l.hz.toFixed(2));fitHz();
- $('#sub').textContent=l.hz<20?`Too low to hear as a tone${S.dig?`. Number ${rootOf(l.hz).n}`:''}`:l.hz<70&&!bowls.has(l)?`${noteName(n.s)}${n.o}${S.dig?`, number ${rootOf(l.hz).n}`:''}. Use headphones`:`${noteName(n.s)}${n.o}${Math.abs(c)<.5?'':`, ${Math.abs(c).toFixed(0)} cents ${c>0?'above':'below'}`}${S.dig?`, number ${rootOf(l.hz).n}`:''}${bowls.has(l)?`. Beating at ${hz1(singBeat())}`:''}`}
+ $('#sub').textContent=l.hz<20?`Too low to hear as a tone${S.dig?`. Number ${rootOf(l.hz).n}`:''}`:l.hz<70&&!bowls.has(l)?`${noteName(n.s)}${n.o}${S.dig?`, number ${rootOf(l.hz).n}`:''}. Use headphones`:`${noteName(n.s)}${n.o}${Math.abs(c)<.5?'':`, ${Math.abs(c).toFixed(0)} cents ${c>0?'above':'below'}`}${S.dig?`, number ${rootOf(l.hz).n}`:''}${bowls.has(l)?`${Math.abs(bowlHz(l)/l.hz-1)>1e-6?`. The bowl sings at ${num(bowlHz(l))} Hz`:''}. Beating at ${hz1(singBeat())}`:''}`}
 /* the bowl gives up just enough height for a second row of tones or the turns slider */
 const room=()=>document.body.style.setProperty('--rows',380+(S.view==='orbit'?46:S.view==='vortex'?108:0)+(S.layers.length>5?104:0)+(J||M?70:0)+(J?.steps.some(s=>s.say)?26:0)+'px');
 const MALLET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7.500"/><circle cx="17.500" cy="6.500" r="3.400" fill="currentColor" stroke="none"/></svg>';
@@ -714,6 +723,11 @@ const WI={sine:'M1 7C4-3 7-3 10 7S16 17 19 7',triangle:'M1 7 5.500 1l9 12L19 7',
 const compact=(l,i)=>{const s=(k,n,v,a,b,st,t)=>`<label>${n}<input type="range" id="${k}" data-r="${k}" aria-label="${n}, layer ${i+1}" min="${a}" max="${b}" step="${st}" value="${v}" style="--p:${(v-a)/(b-a)*100}%"><output>${t}</output></label>`;
  return `<div class="cl" style="--c:${COL[i]}"><div class="a"><i></i><b>${fmt(l.hz)}</b><div class="w" role="group" aria-label="Waveform">${Object.keys(WI).map(k=>`<button data-act="wave${i}" data-v="${k}" aria-pressed="${l.wave===k}" aria-label="${WN2[k]}" title="${WN2[k]}"><svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"><path d="${WI[k]}"/></svg></button>`).join('')}</div><button class="t" data-act="mute" data-v="${i}" aria-pressed="${!l.on}">${l.on?'Mute':'Off'}</button>${S.layers.length>1?`<button class="t" style="width:28px;font-size:20px" data-act="rm" data-v="${i}" aria-label="Remove ${fmt(l.hz)} hertz">×</button>`:''}</div><div class="b">${s('vol'+i,'Level',l.vol,0,1,.01,pc(l.vol))}${s('bal'+i,'Pan',l.bal,-1,1,.02,balS(l.bal))}</div></div>`};
 let PQ='';
+/* the Space menu sets every tone at once, or only the selected one */
+let ONE=false;const isOwn=l=>OWN.some(k=>l[k]!=null),oneOf=()=>ONE&&S.layers.length>1?cur():null;
+function setOwn(k,v){const l=oneOf();if(l)l[k]=v;else{const was=S.layers.filter(q=>q[k]!=null).map(q=>[q,q[k]]);was.forEach(([q])=>delete q[k]);const sh={room:[S.space,'kind'],wet:[S.space,'mix'],mode:[S.beat,'mode'],beat:[S.beat,'hz']}[k],old=sh[0][sh[1]];sh[0][sh[1]]=v;
+  if(was.length)toast('Every tone has this setting now',()=>{sh[0][sh[1]]=old;was.forEach(([q,x])=>q[k]=x);setSpace();setBeat();drawPanel('space');keep()})}
+ k==='room'||k==='wet'?setSpace():setBeat()}
 const PAN={
 tones(){const l=cur();let h=seg('set',{scale:'432 scale',solf:'Solfeggio',chak:'Chakras',plan:'Planets',org:'Body'},S.set);
  if(S.set==='scale'){const k=(s)=>{const z=noteHz([s,S.oct]);return `<button data-act="note" data-v="${s}" class="${NAMES[s].length>1?'s':''} ${Math.abs(z-l.hz)<.01?'on':''}">${noteName(s)}<small>${fmt(z)}</small></button>`};
@@ -729,9 +743,10 @@ bowls(){const b=S.bowl;return `<section><div class="bowls">${Object.keys(MATS).m
  <span class="lab">Pitch against the selected tone</span>${seg('shift',[['-1','Octave below'],['0','Same'],['1','Octave above']],b.shift)}</section>
  <section><h3>Sing</h3><span class="lab" style="margin-top:0">Begin with</span>${seg('begin',{rub:'Rubbing alone',tap:'A tap'},S.begin)}<p class="soft gap">${S.begin==='tap'?'The mallet strikes first, so the bowl speaks at once. Several bowls are woken one after another.':'The mallet only circles, and the sound grows out of silence.'}</p>${rng('slev','Level',b.slev,0,1,.01,pc(b.slev))}${rng('spd','One circle',spdP(b.spd),0,1,.005,spdT(b.spd))}<p class="soft" id="spn" style="margin-bottom:6px">${spdN()}</p>${rng('mov','Movement',b.mov,0,1,.01,pc(b.mov))}</section>
  <section><h3>Strike</h3>${rng('bvol','Level',b.vol,0,1,.01,pc(b.vol))}<span class="lab">Mallet</span>${seg('mallet',{felt:'Felt',wood:'Wood'},b.mallet)}<span class="lab">Strike by itself during Play or Sing</span>${seg('every',[[0,'Never'],[8,'8 s'],[15,'15 s'],[30,'30 s'],[60,'1 min']],b.every)}</section>`},
-space(){return `<section><h3>Reverb</h3>${seg('space',Object.fromEntries(Object.entries(SPACES).map(([k,v])=>[k,v[0]])),S.space.kind)}${rng('mix','Amount',S.space.mix,0,1,.01,pc(S.space.mix))}</section>
- <section><h3>Beat</h3>${seg('beat',{off:'Off',binaural:'Binaural',pulse:'Pulse'},S.beat.mode)}${rng('bhz','Rate',beatS(S.beat.hz),0,1,.002,S.beat.mode==='binaural'&&S.layers.some(l=>l.beat!=null)?'Mixed':S.beat.hz+' Hz')}<p class="soft">${S.beat.mode==='binaural'?'Wear headphones. Each ear needs its own tone.':S.beat.mode==='pulse'?'Tones swell in and out at this rate.':'Beats shape the Play tones. Binaural needs headphones, Pulse works on speakers.'}</p></section>
- <section><h3>Noise</h3>${['white','pink','brown'].map(k=>rng('n'+k,k[0].toUpperCase()+k.slice(1),S.noise[k],0,1,.01,pc(S.noise[k]))).join('')}</section>`},
+space(){const many=S.layers.length>1,one=many&&ONE?cur():null,L=one?[one]:S.layers,same=f=>{const v=[...new Set(L.map(f))];return v.length===1?v[0]:null},k=same(roomOf),w=same(wetOf),m=same(modeOf),z=same(l=>Math.abs(beatOf(l))),own=S.layers.filter(isOwn),mine=one?` class="mine" style="--c:${COL[S.sel]}"`:'',rate=z??S.beat.hz;
+ return (many?`<section><span class="lab" style="margin-top:0">Reverb and beat for</span><div class="who"><button class="pill" data-act="who" data-v="all" aria-pressed="${!one}">All tones</button>${S.layers.map((l,i)=>`<button class="pill" style="--c:${COL[i]}" data-act="who" data-v="${i}" aria-pressed="${one===l}" aria-label="${fmt(l.hz)} Hz only"><i class="${isOwn(l)?'own':''}"></i>${fmt(l.hz)}</button>`).join('')}</div>${one?isOwn(one)?'<button class="pill gap" data-act="unown">Back to the shared settings</button>':'<p class="soft gap">Shares its settings with the other tones. Change one here and it applies to this tone alone.</p>':own.length?`<p class="soft gap">Set on their own: ${own.map(l=>fmt(l.hz)).join(', ')} Hz. A change here applies to every tone.</p>`:''}</section>`:'')+`<section${mine}><h3>Reverb${k==null?' <small>Mixed</small>':''}</h3>${seg('space',Object.fromEntries(Object.entries(SPACES).map(([k,v])=>[k,v[0]])),k)}${rng('mix','Amount',w??S.space.mix,0,1,.01,w==null?'Mixed':pc(w),one&&COL[S.sel])}</section>
+ <section${mine}><h3>Beat${m==null?' <small>Mixed</small>':''}</h3>${seg('beat',{off:'Off',binaural:'Binaural',pulse:'Pulse'},m)}${rng('bhz','Rate',clamp(beatS(Math.max(.5,rate)),0,1),0,1,.002,z==null&&m!=='off'?'Mixed':rate+' Hz',one&&COL[S.sel])}<p class="soft">${m==='binaural'?'Wear headphones. Each ear needs its own tone.':m==='pulse'?'Tones swell in and out at this rate.':m==null?'Some tones beat and others do not. Binaural needs headphones.':'Beats shape the Play tones. Binaural needs headphones, Pulse works on speakers.'}</p></section>
+ <section><h3>Noise${many?' <small>For the whole sound</small>':''}</h3>${['white','pink','brown'].map(k=>rng('n'+k,k[0].toUpperCase()+k.slice(1),S.noise[k],0,1,.01,pc(S.noise[k]))).join('')}</section>`},
 saved(){return ''}};
 const SEC={};for(const k in TABS){const d=document.createElement('div');d.className='sec';d.id='p-'+k;d.innerHTML=`<button class="st" data-act="fold" data-v="${k}">${TABS[k]}</button><div></div>`;SEC[k]=d}
 const folds=()=>{const a=layout()==='adv';for(const k in SEC){const f=a&&!!S.fold[k];SEC[k].classList.toggle('folded',f);SEC[k].firstChild.setAttribute('aria-expanded',!f)}};
@@ -763,15 +778,16 @@ const ACT={play:()=>play(),oct:v=>oct(+v),nudge:v=>tune(cur().hz+v*.1),sel:v=>{S
  mute:v=>{const l=S.layers[v];l.on=!l.on;sync();all()},rm:v=>{v=+v;if(S.layers.length<2)return;endJ();const [l]=S.layers.splice(v,1),was=S.sel;if(S.sel>=v&&S.sel)S.sel--;sync();all();singTune();toast(`Removed ${fmt(l.hz)} Hz`,()=>{if(S.layers.length>=MAX)return;S.layers.splice(Math.min(v,S.layers.length),0,l);S.sel=was;sync();all();singTune()})},
  layout:v=>{S.lay=v;place();drawTabs();drawDlg();keep()},export:()=>openExport(),
  mat:v=>{S.bowl.mat=v;if(bowls.size)singers([...bowls.keys()],{fresh:true});else strike();drawRim();drawPanel('bowls');keep()},sing:()=>singAll(),sing1:v=>singOne(+v),begin:v=>{S.begin=v;drawPanel('bowls');keep()},mallet:v=>{S.bowl.mallet=v;drawPanel('bowls');strike();keep()},shift:v=>{S.bowl.shift=+v;drawPanel('bowls');if(bowls.size){singTune();singSet()}else strike();keep()},every:v=>{S.bowl.every=+v;drawPanel('bowls');every(true);keep()},
- space:v=>{S.space.kind=v;setSpace();drawPanel();keep()},beat:v=>{S.beat.mode=v;setBeat();drawPanel();keep()},
+ space:v=>{setOwn('room',v);drawPanel('space');keep()},beat:v=>{setOwn('mode',v);drawPanel('space');keep()},who:v=>{ONE=v!=='all';if(ONE&&+v!==S.sel)ACT.sel(v);else drawPanel('space')},unown(){const l=cur(),was=OWN.filter(k=>l[k]!=null).map(k=>[k,l[k]]);was.forEach(([k])=>delete l[k]);const again=()=>{setSpace();setBeat();drawPanel('space');keep()};again();toast('This tone shares its settings again',()=>{was.forEach(([k,v])=>l[k]=v);again()})},
  pg:v=>{S.pg=v;PQ='';drawPanel('saved');keep()},mine:v=>{S.nid='y:'+S.saved[v].name;seen(S.nid);load({...clone(S.saved[v]),view:S.view})},built:v=>{S.nid='b:'+BUILT[v][0];seen(S.nid);load({...clone(base),view:S.view,...clone(BUILT[v][2])})},del:v=>{const [p]=S.saved.splice(v,1);drawPanel('saved');keep();toast(`Deleted ${p.name}`,()=>{S.saved.splice(v,0,p);drawPanel('saved');keep()})},
  tuning:v=>{S.tuning=v;all();sync();singTune()},calm(){S.calm=!S.calm;drawDlg();keep()},slp:v=>{sleep(+v);$('#sleep').close()},dlg:v=>{drawDlg();$('#'+v).showModal()},close(){document.querySelectorAll('dialog[open]').forEach(d=>d.close())}};
 document.addEventListener('click',e=>{if(e.target.tagName==='DIALOG')return e.target.close();const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,w=a.match(/^wave(\d+)$/);if(w){S.layers[w[1]].wave=b.dataset.v;sync();drawPanel();keep()}else ACT[a]?.(b.dataset.v)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){const n=$('#sn').value.trim()||tx(`Sound ${S.saved.length+1}`);S.saved.unshift(clone({name:n,layers:kept(),noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,view:S.view,start:bowls.size&&!playing?'sing':'play'}));drawPanel();keep()}});
 document.addEventListener('input',e=>{if(e.target.id==='ps'){PQ=e.target.value;$('#pl').innerHTML=plist();document.querySelectorAll('#pgs button').forEach(b=>b.setAttribute('aria-pressed',!PQ&&b.dataset.v===S.pg));return}const k=e.target.dataset.r;if(!k)return;const v=+e.target.value,o=e.target.nextElementSibling,t=e.target;t.style.setProperty('--p',(v-t.min)/(t.max-t.min)*100+'%');if(XIN[k]){XIN[k](v,o);keep();return}let m;
  if(k==='master'){S.master=v;setMaster();drawVol()}else if(m=k.match(/^(vol|bal)(\d+)$/)){S.layers[m[2]][m[1]]=v;sync();o.textContent=m[1]==='vol'?pc(v):layout()==='adv'?balS(v):balT(v)}
- else if(k==='mix'){S.space.mix=v;setSpace();o.textContent=pc(v)}else if(k==='bhz'){S.beat.hz=beatHz(v);S.layers.forEach(l=>delete l.beat);if(A){to(A.lfo.frequency,S.beat.hz);sync()}o.textContent=S.beat.hz+' Hz'}
+ else if(k==='mix'){setOwn('wet',v);o.textContent=pc(v)}else if(k==='bhz'){setOwn('beat',beatHz(v));o.textContent=beatHz(v)+' Hz'}
  else if(k==='bvol'){S.bowl.vol=v;o.textContent=pc(v)}else if(k==='slev'||k==='spd'||k==='mov'){S.bowl[k]=k==='spd'?spdV(v):v;singSet();o.textContent=k==='spd'?spdT(S.bowl.spd):pc(v);if(k==='spd')$('#spn').textContent=spdN()}else if(k==='turns'||k==='seeds'||k==='coil'){k==='turns'?S.trn=v:S.ex[k]=v;o.textContent=k==='coil'?v+' mm':v;if(k==='turns')drawTurns();if($('#export').open)preview()}else if(k==='tbd'||k==='tbb'){k==='tbd'?S.table.d=v:S.table.ball=v;o.textContent=k==='tbd'?v+' cm':v+' mm'}else if(k==='fade'){S.fade=v;o.textContent=v+' s'}else if(k[0]==='n'){S.noise[k.slice(1)]=v;setNoise();o.textContent=pc(v)}keep()});
+document.addEventListener('change',e=>{if(['mix','bhz'].includes(e.target.dataset?.r))drawPanel('space')});
 $('#hz').addEventListener('focus',e=>e.target.select());
 $('#hz').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#hz').addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(v>0)tune(v);else drawRead(true)});
@@ -1284,15 +1300,17 @@ const snap=()=>clone({layers:kept(),noise:S.noise,beat:S.beat,space:S.space,bowl
 
 /* a session is either a journey or a count of strikes. Both follow the audio clock, so a sleeping tab keeps time */
 let J=null,M=null,beatN=0;
-const bv=(p,l)=>p.beat.mode==='binaural'?(l.beat??p.beat.hz):0,mixv=(a,b,t)=>a+(b-a)*t;
+const bv=(p,l)=>(l.mode??p.beat.mode)==='off'?0:l.beat??p.beat.hz,bm=(p,l)=>(l.mode??p.beat.mode)==='pulse'?{mode:'pulse'}:{},bare_=l=>{for(const k of OWN)delete l[k];return l},mixv=(a,b,t)=>a+(b-a)*t;
 function startJ(j,id){const steps=clone(j.steps);if(!steps.length)return;steps.forEach(s=>s.p.layers.forEach(l=>{if(l.note){l.hz=noteHz(l.note);l.note=null}}));
  S.nid=id;seen(id);load({...clone(base),view:S.view,...clone(steps[0].p)},true);let t=0;steps.forEach(s=>{s.at=t;t+=s.hold*60;s.rest=t;t+=s.glide*60});
- const bin=steps.some(s=>s.p.beat.mode==='binaural');J={name:j.name,steps,total:t,pos:0,k:0,done:0,bin,last:A.x.currentTime};if(bin)jset(steps[0].p,1);if(S.bells||steps[0].p.ding)strike(steps[0].p.ding?2:1);drawSes();room();drawPanel('saved');keep()}
+ const bin=steps.some(s=>s.p.beat.mode==='binaural'||s.p.layers.some(l=>l.mode==='binaural'));J={name:j.name,steps,total:t,pos:0,k:0,done:0,bin,last:A.x.currentTime};if(bin)jset(steps[0].p,1);if(S.bells||steps[0].p.ding)strike(steps[0].p.ding?2:1);drawSes();room();drawPanel('saved');keep()}
 function jcommon(p,sec){S.noise={...p.noise};S.beat={...p.beat,mode:J.bin?'binaural':p.beat.mode};S.space={...p.space};S.bowl={...base.bowl,...p.bowl};XF=sec;setNoise();setSpace();setBeat();sync();singTune(.3);XF=0}
-function jset(p,sec=1){const L=p.layers;S.layers.splice(L.length);L.forEach((l,i)=>{const o={...clone(l),...(J.bin?{beat:bv(p,l)}:{})};S.layers[i]?(delete S.layers[i].beat,Object.assign(S.layers[i],o)):S.layers.push(o)});S.sel=clamp(S.sel,0,S.layers.length-1);jcommon(p,sec);
+function jset(p,sec=1){const L=p.layers;S.layers.splice(L.length);L.forEach((l,i)=>{const o={...clone(l),...(J.bin?{mode:undefined,...bm(p,l),beat:bv(p,l)}:{})};S.layers[i]?Object.assign(bare_(S.layers[i]),o):S.layers.push(o)});S.sel=clamp(S.sel,0,S.layers.length-1);jcommon(p,sec);
  if(!playing&&!bowls.size)return;const W=wants(p,S.layers),steady=p.start!=='sing';if(steady!==playing||W.length!==bowls.size||W.some(l=>!bowls.has(l))){XF=steady!==playing?Math.max(sec,4):0;singers(W,{steady,tapped:tapStart()});XF=0}}
 function jglide(a,b,u){const e=u*u*(3-2*u),n=Math.max(a.layers.length,b.layers.length),join=[];for(let i=0;i<n;i++){const x=a.layers[i],y=b.layers[i],l=S.layers[i]||(S.layers[i]={...clone(y),vol:0});if(!x&&y?.sing&&!bowls.has(l)&&(playing||bowls.size))join.push(l);
-  l.note=null;l.hz=x&&y?x.hz*(y.hz/x.hz)**e:(x||y).hz;l.vol=mixv(x?x.vol:0,y?y.vol:0,e);l.bal=mixv(x?x.bal:y.bal,y?y.bal:x.bal,e);if(x&&y&&e>.5)l.wave=y.wave;if(J.bin)l.beat=mixv(x?bv(a,x):bv(b,y),y?bv(b,y):bv(a,x),e)}
+  l.note=null;l.hz=x&&y?x.hz*(y.hz/x.hz)**e:(x||y).hz;l.vol=mixv(x?x.vol:0,y?y.vol:0,e);l.bal=mixv(x?x.bal:y.bal,y?y.bal:x.bal,e);if(x&&y&&e>.5)l.wave=y.wave;const near_=e<.5?x||y:y||x,of=near_===x?a:b;bare_(l);
+  if(J.bin)Object.assign(l,bm(of,near_),{beat:mixv(x?bv(a,x):bv(b,y),y?bv(b,y):bv(a,x),e)});else{if(near_.mode!=null)l.mode=near_.mode;if(x?.beat!=null||y?.beat!=null)l.beat=mixv(x?bv(a,x):bv(b,y),y?bv(b,y):bv(a,x),e)}
+  if([x,y].some(q=>q?.room!=null||q?.wet!=null)){l.room=near_.room??of.space.kind;l.wet=mixv(x?x.wet??a.space.mix:y.wet??b.space.mix,y?y.wet??b.space.mix:x.wet??a.space.mix,e)}}
  const h=e<.5?a:b;S.noise={white:mixv(a.noise.white,b.noise.white,e),pink:mixv(a.noise.pink,b.noise.pink,e),brown:mixv(a.noise.brown,b.noise.brown,e)};S.beat={mode:J.bin?'binaural':h.beat.mode,hz:a.beat.mode===b.beat.mode?mixv(a.beat.hz,b.beat.hz,e):h.beat.hz};S.space={kind:h.space.kind,mix:mixv(a.space.mix,b.space.mix,e)};
  if(join.length)singers([...bowls.keys(),...join],{tapped:tapStart()});
  XF=1.2;setNoise();setSpace();setBeat();sync();singTune(.3);XF=0}

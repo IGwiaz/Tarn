@@ -33,6 +33,9 @@ class Web(http.server.BaseHTTPRequestHandler):
 
 
 SHELL = "window.GOT=[];window.TarnShell={shell:()=>1,ready:b=>GOT.push(['ready',b]),install:(b,p)=>GOT.push(['install',b,p.length]),open:u=>GOT.push(['open',u])}"
+PITCH = '''(()=>{const C=window.AudioContext;window.AudioContext=class extends C{constructor(...a){super(...a);window.AC=this}};const c=AudioNode.prototype.connect;
+AudioNode.prototype.connect=function(d,...r){if(d===window.AC?.destination){window.AN=AC.createAnalyser();AN.fftSize=32768;AN.smoothingTimeConstant=0;c.call(this,AN)}return c.call(this,d,...r)};
+window.PEAK=()=>{const d=new Float32Array(16384);AN.getFloatFrequencyData(d);let i=2;for(let k=2;k<16382;k++)if(d[k]>d[i])i=k;return (i+.5*(d[i-1]-d[i+1])/(d[i-1]-2*d[i]+d[i+1]))*AC.sampleRate/32768}})()'''
 LOOK = (Path(__file__).parent / 'overlap.js').read_text()
 bad = []
 
@@ -63,6 +66,26 @@ async def main():
         await q.keyboard.press('Space'); back = await q.evaluate(pressed)
         check('tones sing alone, together, stop and come back', [one, every, none, back] == ['010 Pause', '111 Play', '000 Play', '111 Play'], str([one, every, none, back]))
         await q.click('#sing')
+
+        # one tone gets a room and a beat of its own, then all tones share again
+        rooms = "JSON.parse(localStorage.tarn1).layers.map(l=>(l.room||'-')+(l.mode||'-')).join(' ')"
+        await q.click('.who [data-v="1"]'); await q.click('[data-act=space][data-v=cave]'); await q.click('[data-act=beat][data-v=pulse]'); await q.wait_for_timeout(500); own = await q.evaluate(rooms)
+        await q.click('.who [data-v=all]'); await q.click('[data-act=space][data-v=room]'); await q.click('[data-act=beat][data-v=off]'); await q.wait_for_timeout(500); shared = await q.evaluate(rooms)
+        check('a tone has its own room and beat', [own, shared] == ['-- cavepulse --', '-- -- --'], str([own, shared]))
+
+        # the pitch that leaves Tarn is the pitch on the screen, steady and sung
+        c = await b.new_context(viewport={'width': 1440, 'height': 900}); t = await c.new_page()
+        await t.add_init_script(PITCH); await t.goto(HOME); await t.wait_for_timeout(500)
+        for i in (2, 1): await t.evaluate('i=>document.querySelector(`[data-act=rm][data-v="${i}"]`).click()', i)
+        for way in ('#play', '#chips .sg'):
+            await t.click(way); await t.wait_for_timeout(5000); off = {}
+            for f in (40, 432, 1000, 2304, 7776, 11000):
+                await t.fill('#hz', str(f)); await t.press('#hz', 'Enter'); await t.wait_for_timeout(2500)
+                got = await t.evaluate('PEAK()')
+                if abs(got - f) > 2: off[f] = round(got, 2)
+            check('true pitch, ' + ('steady' if way == '#play' else 'sung'), not off, str(off or ''))
+            if way == '#play': await t.click(way); await t.wait_for_timeout(1500)
+        await c.close()
 
         async def update(want):
             await q.reload(); await q.wait_for_timeout(600)

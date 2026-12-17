@@ -1,1 +1,1 @@
-Every tone can now sing. Press the mallet under a tone to sing it alone or above steady tones, or press Sing all. Bowls can begin with a tap or by rubbing. Nine new presets and one new journey.
+Each tone can have its own reverb and beat: open Space and pick a tone. Bowls now sing the exact pitch on the screen, however high. Before, a bowl above 2200 Hz sang an octave or two lower.

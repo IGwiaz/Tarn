@@ -1203,6 +1203,17 @@
   "Sing together, or pause the bowls": "Śpiew razem lub pauza mis",
   "Shift and S": "Shift i S",
   "Sing the selected tone": "Śpiewaj wybrany ton",
-  "singing {} over steady tones": "śpiewa {1} nad stałymi tonami"
+  "singing {} over steady tones": "śpiewa {1} nad stałymi tonami",
+  "The bowl sings at {n} Hz": "Misa śpiewa na {1} Hz",
+  "Reverb and beat for": "Pogłos i dudnienie dla",
+  "All tones": "Wszystkie tony",
+  "{} Hz only": "Tylko {1} Hz",
+  "Back to the shared settings": "Wróć do wspólnych ustawień",
+  "Shares its settings with the other tones. Change one here and it applies to this tone alone.": "Ma wspólne ustawienia z innymi tonami. Zmiana tutaj dotyczy tylko tego tonu.",
+  "Set on their own: {} Hz. A change here applies to every tone.": "Z własnymi ustawieniami: {1} Hz. Zmiana tutaj dotyczy wszystkich tonów.",
+  "Some tones beat and others do not. Binaural needs headphones.": "Część tonów dudni, a część nie. Tryb binauralny wymaga słuchawek.",
+  "Every tone has this setting now": "Teraz wszystkie tony mają to ustawienie",
+  "This tone shares its settings again": "Ten ton znów ma wspólne ustawienia",
+  "For the whole sound": "Dla całego dźwięku"
  }
 }
