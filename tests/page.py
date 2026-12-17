@@ -56,6 +56,14 @@ async def main():
         await q.click('#play'); await q.wait_for_timeout(1500)
         check('plays', (await q.inner_text('#play')).strip() == 'Pause')
 
+        pressed = "[...document.querySelectorAll('#chips .sg')].map(b=>+(b.getAttribute('aria-pressed')==='true')).join('')+' '+document.querySelector('#play').innerText.trim()"
+        await q.click('#chips .sg >> nth=1'); one = await q.evaluate(pressed)
+        await q.click('#sing'); every = await q.evaluate(pressed)
+        await q.keyboard.press('Space'); none = await q.evaluate(pressed)
+        await q.keyboard.press('Space'); back = await q.evaluate(pressed)
+        check('tones sing alone, together, stop and come back', [one, every, none, back] == ['010 Pause', '111 Play', '000 Play', '111 Play'], str([one, every, none, back]))
+        await q.click('#sing')
+
         async def update(want):
             await q.reload(); await q.wait_for_timeout(600)
             await q.click('[data-act=dlg][data-v=set]')

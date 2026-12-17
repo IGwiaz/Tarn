@@ -53,7 +53,7 @@ header button{padding:0 12px;border-radius:22px;color:var(--fog);font-size:15px}
 #sub{min-height:22px;text-align:center;color:var(--fog);font-size:15px}
 #tr{width:100%;max-width:460px;grid-template-columns:48px minmax(0,1fr) 40px}#tr[hidden]{display:none}
 #mal{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}#mal.on{opacity:1}
-#mal i{position:absolute;left:46.2%;top:7.6%;width:7.6%;height:7.6%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#e3bd8c,#9a6a40 55%,#4d311d);box-shadow:0 2px 5px #02161b}
+#mal span{position:absolute;inset:0}#mal i{position:absolute;left:46.2%;top:7.6%;width:7.6%;height:7.6%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#e3bd8c,#9a6a40 55%,#4d311d);box-shadow:0 2px 5px #02161b,inset 0 0 0 99px color-mix(in oklab,var(--c,transparent) 55%,transparent)}
 .go2{position:absolute;bottom:0;width:clamp(54px,15.2%,74px);aspect-ratio:1;border-radius:50%;background:var(--fern);color:var(--mist);display:grid;place-content:center;justify-items:center;gap:2px;font-size:14px;line-height:1;transition:background .3s,color .3s}
 .go2:hover{background:var(--reed)}.go2.on{background:var(--lichen);color:var(--on);font-weight:600}.go2 svg{width:22px;height:22px}
 #play{left:0}#sing{right:0}
@@ -66,6 +66,9 @@ header button{padding:0 12px;border-radius:22px;color:var(--fog);font-size:15px}
 #chips button.x{position:absolute;top:-16px;right:-12px;width:40px;height:40px;min-height:0;background:none;font-size:17px;color:#04252c}
 #chips button.x::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--mist)}#chips button.x span{position:relative}
 #toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.25s;background:var(--mist);color:#04252c;border-radius:26px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px;z-index:5;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{font-weight:600;padding:0 14px}
+#chips button.sg{height:40px;min-height:0;margin-top:3px;background:none;color:var(--fog);box-shadow:inset 0 0 0 1px var(--fern)}#chips button.sg:hover{color:var(--mist);background:var(--moss)}#chips button.sg svg{width:20px;height:20px}
+#chips button.sg[aria-pressed=true]{background:var(--c);color:#04252c;box-shadow:none}#chips button.sg[aria-pressed=true] svg{animation:sg var(--turn,4s) linear infinite}@keyframes sg{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#chips button.sg svg{animation:none!important}}
+#chips>*{align-content:start}
 #vol{width:100%;max-width:460px;margin-top:6px;grid-template-columns:60px minmax(0,1fr) 44px}
 #chips button.add{background:none;box-shadow:inset 0 0 0 1px var(--fern);font-size:22px;font-weight:300}
 #chips button.none{background:none;opacity:.5;box-shadow:inset 0 0 0 1px var(--fern);cursor:default}
@@ -139,7 +142,7 @@ dialog .go{width:100%;margin-top:22px;min-height:48px}dl{display:grid;grid-templ
 html,body{height:100%}#k{display:block}
 #app{height:100dvh;grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:auto minmax(0,1fr);padding:0}
 header{padding:12px 24px 0}#stage{grid-row:2;justify-content:center;overflow:hidden;padding-bottom:22px}
-#vessel{width:min(100%,calc(100dvh - var(--rows,340px)),680px);min-width:240px}#toast{bottom:auto;top:18px}
+#vessel{width:min(100%,calc(100dvh - var(--rows,380px)),680px);min-width:240px}#toast{bottom:auto;top:18px}
 #side{grid-column:2;grid-row:1/3;padding:0 24px 28px;overflow-y:auto}
 #tabs{position:sticky;top:0;bottom:auto;background:var(--moss);margin:0 -10px 14px;padding:12px 0 6px}#tabs button{min-height:44px}
 .c3 #tabs,.c4 #tabs{display:none}.c3 #left,.c4 #left,.c4 #far{display:block;grid-row:1/3;overflow-y:auto;padding:20px 20px 28px}
@@ -203,7 +206,8 @@ header{padding:12px 24px 0}#stage{grid-row:2;justify-content:center;overflow:hid
 #exp{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-content:center}#exp:hover{background:var(--reed)}#exp svg{width:20px;height:20px}
 /* one family of corners for everything you can press */
 :is(.list,.pre) button{border-radius:12px}
-.float:not([data-skin=retro]) :is(#chips button:not(.x),.keys button,.harm button,.ngrid button){border-radius:18px}
+.float:not([data-skin=retro]) #chips button.sg{border-radius:20px}
+.float:not([data-skin=retro]) :is(#chips button:not(.x,.sg),.keys button,.harm button,.ngrid button){border-radius:18px}
 .float:not([data-skin=retro]) :is(.go,.save button,.save input,#ps,.in,.ngrid.rdg button,#ses button,.stn input){border-radius:24px}
 .float:not([data-skin=retro]) :is(.save input,#ps,.in){padding:0 18px}
 .float:not([data-skin=retro]) :is(.why,.bowls button,#ses,#pv:not(.round)){border-radius:20px}
@@ -305,7 +309,7 @@ const BUILTIN={
  ['Golden stair','Four tones, each φ above the last, from 108 Hz',{layers:hz([108,.8],[174.748,.5],[282.748,.35],[457.495,.25]),space:sp('temple',.45)}],
  ['Solfeggio six','396, 417, 528, 639, 741 and 852 Hz together',{layers:hz([396,.45],[417,.3],[528,.4],[639,.3],[741,.22],[852,.18]),space:sp('cath',.5)}]]};
 const num=h=>String(+h.toFixed(2)),sums=p=>{const b=[...new Set(p.layers.filter(l=>l.beat!=null).map(l=>num(Math.abs(l.beat))))],n=Object.entries(p.noise).filter(e=>e[1]>0).map(e=>e[0]+' noise');
- return [p.layers.map(l=>num(l.hz)).join(', ')+' Hz',p.start==='sing'?'singing '+MATS[p.bowl.mat].n.toLowerCase():'',p.beat.mode==='binaural'&&p.start!=='sing'?`beating at ${b.length?b.join(', '):num(p.beat.hz)} Hz`:p.beat.mode==='pulse'&&p.start!=='sing'?(p.beat.hz<.5?`swelling every ${num(1/p.beat.hz)} s`:`pulsing at ${num(p.beat.hz)} Hz`):'',...n].filter(Boolean).join(', ')};
+ return [p.layers.map(l=>num(l.hz)).join(', ')+' Hz',p.start==='sing'?'singing '+MATS[p.bowl.mat].n.toLowerCase():p.layers.some(l=>l.sing)?`singing ${MATS[p.bowl.mat].n.toLowerCase()} over steady tones`:'',p.beat.mode==='binaural'&&p.start!=='sing'?`beating at ${b.length?b.join(', '):num(p.beat.hz)} Hz`:p.beat.mode==='pulse'&&p.start!=='sing'?(p.beat.hz<.5?`swelling every ${num(1/p.beat.hz)} s`:`pulsing at ${num(p.beat.hz)} Hz`):'',...n].filter(Boolean).join(', ')};
 /* Recipes, one per line: name | note | tones and settings.
    200+4 is 200 Hz beating at 4 Hz, /50 sets a level, @-1 pans left. p b w are noise, B one shared beat, P a slow swell,
    then a space, a bowl, sing with circles per second, e seconds between strikes, x octave shift */
@@ -317,6 +321,7 @@ Softer calm|The same idea, lower|100+1.5/70 150+6/60 p.35 off
 Catnapper|Measured from a nap tape|50.25+0.5/80 100+1.5/75 p.25 off
 Om drift|Earth's year tone with a slow beat|136.1 B4 b.3 cave.35
 Purring cat|Jim Peters woke at night to write this one down|112.85+0.2/80 225.7+3.78/40 564.26+38.84/16 off
+Moonlit bowl|A copper bowl sings low over a 2 Hz beat and brown noise|72/65 144/42! B2 copper circ.5 b.25 cave.45
 First delta|From an all-night sequence|200+3.21/65 250/25 b.25 cave.3
 Second delta|From the same night|170+2.67/65 230/25 b.25 cave.3
 Deepest delta|From the same night|180+1.23/65 270/22 b.3 cave.3
@@ -351,6 +356,7 @@ Schumann fifth|A perfect fifth drone with Earth's pulse|128 192 B7.83 p.2 temple
 Earth hum|Earth's pulse on a low tone|106.9 B7.83 p.25 off
 Planets of Ghostlab|All nine high planet tones, sharing Earth's pulse|272.2+7.83/40 289.4+7.83/36 295.7+7.83/36 332+7.83/32 367.5+7.83/30 414.7+7.83/26 421.3+7.83/26 422+7.83/26 442+7.83/24 cath.4
 Low four|A slightly different low tone in each ear|54 B4 off
+Temple theta|A slow theta drone under a singing bowl, both beating at 6 Hz|108/62 162/40 432/30! B6 bronze circ1.5 temple.4
 Alpha settle|Ease in before going deeper|136.1 B10 temple.25
 Temple bell|140 Hz with a soft bronze strike every 30 s|140+4.4/60 B4.4 bronze e30 temple.4
 Humming bee|A warm hum at voice pitch|128^/55 256/25 temple.45
@@ -430,6 +436,8 @@ Lower three|C, D and E of the 432 scale, an octave down|128/65 144/50 162/45 tem
 Upper four|F, G, A and B of the 432 scale|341.333/36 384/30 432/30 486/20 temple.35
 All seven centres|C to B of the 432 scale, sounding together|256/42 288/34 324/32 341.333/24 384/26 432/24 486/16 cath.45
 Seven centres, Cousto|The planetary chakra tones together|126.22/50 136.1/46 141.27/42 172.06/40 194.18/38 210.42/34 221.23/32 cath.45
+Seven singing bowls|C to B of the 432 scale, all seven sung at once|128/46! 144/42! 162/40! 170.667/34! 192/36! 216/34! 243/28! crystal sing.15 cath.5
+Heart over Earth|The heart bowl sings above the steady tone of the Earth day|97.09/60 194.18/40 272.2/36! bronze circ.2 temple.45
 Open heart|Two middle solfeggio tones|528 639 temple.4
 #Planets
 Sun|With its octave|126.22 252.44/25 temple.4
@@ -440,6 +448,7 @@ Mars|With its octave|144.72 289.44/25 temple.35
 Jupiter|With its octave|183.58 367.16/22 cath.45
 Saturn|With its octave|147.85 295.7/25 cave.5
 Sun and Moon|Two lights|126.22 210.42 cath.45
+Sun and Moon bowls|Two brass bowls, one for each light|126.22/46! 210.42/38! brass sing.2 temple.45
 Venus and Mars|A near fifth|144.72 221.23 temple.4
 Inner planets|Mercury, Venus, Earth's day, Mars|141.27 144.72 194.18 221.23 cath.45
 Outer planets|Saturn, Jupiter, Uranus, Neptune|147.85 183.58 207.36 211.44 cath.55
@@ -465,6 +474,9 @@ Three six nine|After Tesla's numbers|333/38 639/22 999/12 room.3
 Quiet altar|Bronze every 15 s over almost nothing|216/18 bronze e15 cath.6
 Porcelain rain|Small dry strikes every 8 s|324/14 porcelain e8 x1 b.2 cath.5
 Wooden temple|A wood block every 8 s in a cave|162/30 wood e8 cave.6
+Bowl over the drone|A bronze bowl sings 432 Hz while 108 and 216 hold steady|108/62 216/40 432/34! bronze circ.2 temple.45
+Two bowls, one breath|216 and 324 Hz, one slow trip round both rims every ten seconds|216/50! 324/42! bronze sing.1 cath.5
+Crystal choir|Four crystal bowls, an octave or a fifth apart|128/50! 192/42! 256/36! 384/28! crystal sing.15 cath.5
 Brass and noise|Brass every 30 s over soft pink noise|144/30 brass e30 p.3 temple.5
 Slow bronze|One circle every 10 seconds, barely moving|108 bronze sing.1 cath.45
 Glass rim|Like a wine glass|432 glass sing.5 temple.45
@@ -487,15 +499,16 @@ The doubling path|Tones for 1, 2, 4, 8, 7 and 5, the vortex loop|48/90 96/60 192
 One through nine|The first nine number tones together|48/85 96/60 144/44 192/34 240/28 288/24 336/19 384/16 432/15 cath.4
 Master numbers|11, 22 and 33: 528 Hz and its first two harmonics|528/34 1056/14 1584/8 cath.5
 Solfeggio roots|174, 285 and 396 with their octaves|174/60 285/34 348/24 396/24 570/13 792/8 cath.45
+Solfeggio bowls|396, 528 and 639 Hz, sung in glass|396/34! 528/30! 639/24! glass sing.25 cath.45
 `;
 const autoV=h=>h<70?.9:h<130?.75:h<200?.62:h<300?.48:h<450?.4:h<700?.3:h<1000?.2:.15;
 function cook(src){const p={layers:[],noise:nz(0,0,0),beat:{mode:'off',hz:6},space:sp('temple',.35),bowl:bw({})};
  for(const t of src.trim().split(/\s+/)){let m;
-  if(m=t.match(/^(\d+\.?\d*)(\^?)([+-]\d+\.?\d*)?(?:\/(\d+))?(?:@(-?\d))?$/)){const h=+m[1],o={hz:h,wave:m[2]?'triangle':'sine',bal:+(m[5]||0)};if(m[3]){o.beat=+m[3];p.beat.mode='binaural'}p.layers.push(lay(null,m[4]?m[4]/100:autoV(h),o))}
+  if(m=t.match(/^(\d+\.?\d*)(\^?)([+-]\d+\.?\d*)?(?:\/(\d+))?(?:@(-?\d))?(!)?$/)){const h=+m[1],o={hz:h,wave:m[2]?'triangle':'sine',bal:+(m[5]||0)};if(m[6])o.sing=true;if(m[3]){o.beat=+m[3];p.beat.mode='binaural'}p.layers.push(lay(null,m[4]?m[4]/100:autoV(h),o))}
   else if(m=t.match(/^([pbw])(\.\d+)$/))p.noise[{p:'pink',b:'brown',w:'white'}[m[1]]]=+m[2];
   else if(m=t.match(/^([BP])(\d*\.?\d+)$/))p.beat={mode:m[1]==='B'?'binaural':'pulse',hz:+m[2]};
   else if(m=t.match(/^e(\d+)$/))p.bowl.every=+m[1];else if(m=t.match(/^x(-?\d)$/))p.bowl.shift=+m[1];
-  else if(m=t.match(/^sing(\d*\.?\d+)$/)){p.start='sing';p.bowl.spd=+m[1]}
+  else if(m=t.match(/^(sing|circ)(\d*\.?\d+)$/)){if(m[1]==='sing')p.start='sing';p.bowl.spd=+m[2]}
   else if(m=t.match(/^(off|room|temple|cave|cath)(\.\d+)?$/))p.space=sp(m[1],+(m[2]||.2));
   else if(t==='ding')p.ding=1;else if(MATS[t])p.bowl.mat=t;else console.error('recipe',t)}
  const b=p.layers.find(l=>l.beat!=null);if(b)p.beat.hz=Math.abs(b.beat);return p}
@@ -507,7 +520,7 @@ const GOF=new Map(PG.flatMap(g=>BUILTIN[g].map(p=>[p,g])));
 /* until one is chosen: clean on a phone, advanced on a computer */
 const AUTO=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches?'clean':'adv',layout=()=>S.lay||AUTO;
 const clone=o=>JSON.parse(JSON.stringify(o));
-let S={...clone(base),tuning:'pyth',snap:true,oct:4,set:'scale',tab:'tones',lay:null,lang:null,pg:'Meditate',now:'',xfade:4,skin:'lake',round:true,info:true,dig:true,aim:true,rd:1,zm:{water:.75,sand:.75},bells:true,letters:'pyth',tend:'fade',lib:'sounds',nid:'',fav:[],rec:[],jmine:[],jdraft:{name:'',steps:[]},fold:{},breath:{on:false,pat:'even',amt:.7,words:true},person:{name:'',dob:'',up:0},mala:{n:108,gap:8},vx:{n:9,m:2,r:9},trn:90,table:{d:75,ball:10},ex:{fmt:'png',bg:'lake',size:'2048',style:'beads',seeds:250,coil:6},master:.6,fade:4,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,saved:[]};
+let S={...clone(base),tuning:'pyth',snap:true,oct:4,set:'scale',tab:'tones',lay:null,lang:null,begin:'rub',pg:'Meditate',now:'',xfade:4,skin:'lake',round:true,info:true,dig:true,aim:true,rd:1,zm:{water:.75,sand:.75},bells:true,letters:'pyth',tend:'fade',lib:'sounds',nid:'',fav:[],rec:[],jmine:[],jdraft:{name:'',steps:[]},fold:{},breath:{on:false,pat:'even',amt:.7,words:true},person:{name:'',dob:'',up:0},mala:{n:108,gap:8},vx:{n:9,m:2,r:9},trn:90,table:{d:75,ball:10},ex:{fmt:'png',bg:'lake',size:'2048',style:'beads',seeds:250,coil:6},master:.6,fade:4,calm:matchMedia('(prefers-reduced-motion:reduce)').matches,saved:[]};
 try{const o=JSON.parse(localStorage.getItem('tarn1'));if(o&&o.layers?.length)S={...S,...o,bowl:{...S.bowl,...o.bowl},ex:{...S.ex,...o.ex},table:{...S.table,...o.table},breath:{...S.breath,...o.breath},person:{...S.person,...o.person},mala:{...S.mala,...o.mala},vx:{...S.vx,...o.vx},zm:{...S.zm,...o.zm}}}catch{}
 let saveT;const keep=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('tarn1',JSON.stringify(S))}catch{}},300)};
 
@@ -519,7 +532,7 @@ const cur=()=>S.layers[S.sel];
 const fmt=h=>h>=1000?h.toFixed(h%1?1:0):(Math.abs(h-Math.round(h))<.005?String(Math.round(h)):h.toFixed(1));
 
 /* ---------- sound ---------- */
-let A=null,playing=false,voices=new Map(),singV=null,killT;
+let A=null,playing=false,voices=new Map(),bowls=new Map,bref=1,killT; // bowls holds a singing voice for each tone that is being sung
 const care=f=>f<1000?1:f<3500?1-.62*(lg(f/1000)/lg(3.5)):.38; // keeps piercing highs level with the lows
 const beatOf=l=>l.beat??S.beat.hz;
 const WN={sine:1,triangle:.95,square:.42,sawtooth:.45,pulse:.42};
@@ -550,44 +563,61 @@ function setSpace(){if(!A)return;const [,sec]=SPACES[S.space.kind];to(A.wet.gain
  if(sec){const c=A.x.createConvolver(),g=A.g(0);c.buffer=impulse(sec);A.send.connect(c);c.connect(g).connect(A.wet);to(g.gain,1,slow(.15));A.conv={c,g}}}
 function setBeat(fresh){if(!A)return;const p=S.beat.mode==='pulse';to(A.lfo.frequency,S.beat.hz);to(A.depth.gain,p?.5:0,slow(.1));to(A.pulse.gain,p?.5:1,slow(.1));if(!fresh&&playing)sync()}
 function kill(v){if(!v)return;to(v.l.gain,0,slow(.04));to(v.r.gain,0,slow(.04));v.o.forEach(o=>o.stop(A.x.currentTime+Math.max(.35,XF*2.3)))}
-function sync(){if(!A||!playing)return;const bin=S.beat.mode==='binaural',live=S.layers.filter(l=>l.on).length||1;
+function sync(){if(!A)return;for(const [l] of bowls)if(!S.layers.includes(l))bowlOff(l);singSet();if(!playing)return;const bin=S.beat.mode==='binaural',live=S.layers.filter(l=>l.on).length||1;
  for(const [l,v] of voices)if(!S.layers.includes(l)){kill(v);voices.delete(l)}
  for(const l of S.layers){let v=voices.get(l);
   if(!v||v.wave!==l.wave||v.bin!==bin){kill(v);const m=A.x.createChannelMerger(2);v={wave:l.wave,bin,l:A.g(0),r:A.g(0),o:[]};
    for(let i=0;i<(bin?2:1);i++){const o=A.x.createOscillator();l.wave==='pulse'?o.setPeriodicWave(A.pw):o.type=l.wave;o.frequency.value=Math.max(.01,l.hz+(bin?(i?.5:-.5)*beatOf(l):0));v.o.push(o)}
    v.o[0].connect(v.l).connect(m,0,0);v.o[bin?1:0].connect(v.r).connect(m,0,1);m.connect(A.tone);v.o.forEach(o=>o.start());voices.set(l,v)}
   v.o.forEach((o,i)=>to(o.frequency,Math.max(.01,l.hz+(bin?(i?.5:-.5)*beatOf(l):0)),J?.2:.02));
-  const a=(l.bal+1)*Math.PI/4,lv=l.on?l.vol**2*.75*care(l.hz)*WN[l.wave]/Math.sqrt(live):0;to(v.l.gain,lv*Math.cos(a),slow(.03));to(v.r.gain,lv*Math.sin(a),slow(.03))}}
+  const a=(l.bal+1)*Math.PI/4,sung=bowls.has(l),q=sung!==!!v.sung?.6:.03,lv=l.on&&!sung?l.vol**2*.75*care(l.hz)*WN[l.wave]/Math.sqrt(live):0;v.sung=sung;to(v.l.gain,lv*Math.cos(a),slow(q));to(v.r.gain,lv*Math.sin(a),slow(q))}}
 function ramp(p,v,s){const t=A.x.currentTime,c=p.value;p.cancelScheduledValues(t);p.setValueAtTime(c,t);p.linearRampToValueAtTime(v,t+s)}
-const air=()=>{const on=playing||singV;ramp(A.nfade.gain,on?1:0,on?Math.max(S.fade+.05,XF):Math.max(.9,XF))};
-/* Play and Sing share the stage: starting one lets the other fade out */
-function play(on=!playing){audio();if(on&&singV)sing(false);playing=on;clearTimeout(killT);
+const air=()=>{const on=playing||bowls.size;ramp(A.nfade.gain,on?1:0,on?Math.max(S.fade+.05,XF):Math.max(.9,XF))};
+/* Each tone is steady, sung or silent. Play holds every tone that is not being sung; if all of them are sung, it takes over from the bowls */
+const heardLayers=()=>S.layers.filter(l=>l.on),allSung=()=>{const L=heardLayers();return L.length>0&&L.every(l=>bowls.has(l))};
+function play(on=!playing){audio();held=null;if(on&&allSung())for(const [l] of bowls)bowlOff(l);tones(on);shown_()}
+function tones(on){if(on===playing&&!on)return;playing=on;clearTimeout(killT);
  if(on){sync();ramp(A.fade.gain,1,Math.max(S.fade+.05,XF))}
- else{ramp(A.fade.gain,0,Math.max(.9,XF));killT=setTimeout(()=>{voices.forEach(kill);voices.clear()},1100+XF*1000)}
- air();every(on);drawPlay();if(FS)drawFs()}
-const bowlHz=()=>{let h=cur().hz*2**S.bowl.shift;while(h<55)h*=2;while(h>2200)h/=2;return h};
+ else{ramp(A.fade.gain,0,Math.max(.9,XF));killT=setTimeout(()=>{voices.forEach(kill);voices.clear()},1100+XF*1000)}}
+function shown_(){air();every(playing);drawPlay();drawRead();drawChips();if(FS)drawFs()}
+/* stopping everything remembers the mix, so the space bar and the lock screen bring back just what was sounding */
+let held=null;
+function rest(){if(!A)return;if(playing||bowls.size)held={L:[...bowls.keys()],steady:playing};for(const [l] of bowls)bowlOff(l);tones(false);shown_()}
+function carryOn(){const h=held,L=h?.L.filter(l=>S.layers.includes(l));held=null;if(L?.length)singers(L,{steady:h.steady});else play(true)}
+const bowlHz=(l=cur())=>{let h=l.hz*2**S.bowl.shift;while(h<55)h*=2;while(h>2200)h/=2;return h};
 let hitAt=-99;
-function strike(mul=1){const a=audio(),x=a.x,t=x.currentTime+.01,m=MATS[S.bowl.mat],hz=bowlHz()*mul,soft=S.bowl.mallet==='felt',long=clamp((256/hz)**.45,.45,1.7),v=S.bowl.vol**2*.55*care(hz);
- m.p.forEach(([r,lv,s],i)=>{const f=hz*r;if(f>15000)return;const e=a.g(0),T=s*long,amp=v*lv*(soft?Math.exp(-i*.75):1);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(amp,t+(soft?.016:.003));e.gain.exponentialRampToValueAtTime(amp*.001,t+T);e.gain.linearRampToValueAtTime(0,t+T+.05);e.connect(a.bowl);
+const strike=(mul=1)=>tap(bowlHz()*mul);
+function tap(hz,lv=1,wait=0){const a=audio(),x=a.x,t=x.currentTime+.01+wait,m=MATS[S.bowl.mat],soft=S.bowl.mallet==='felt',long=clamp((256/hz)**.45,.45,1.7),v=S.bowl.vol**2*.55*care(hz)*lv;
+ m.p.forEach(([r,pl,s],i)=>{const f=hz*r;if(f>15000)return;const e=a.g(0),T=s*long,amp=v*pl*(soft?Math.exp(-i*.75):1);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(amp,t+(soft?.016:.003));e.gain.exponentialRampToValueAtTime(amp*.001,t+T);e.gain.linearRampToValueAtTime(0,t+T+.05);e.connect(a.bowl);
   for(const d of m.split?[-1,1]:[0]){const o=x.createOscillator(),g=a.g(d?.5+.12*d:1);o.frequency.value=f*(1+d*m.split/2);o.connect(g).connect(e);o.start(t);o.stop(t+T+.1)}});
  const b=x.createBufferSource(),bp=x.createBiquadFilter(),bg=a.g(v*(soft?.1:.4));b.buffer=a.hit;bp.type='bandpass';bp.frequency.value=soft?500:Math.min(5200,hz*7);bp.Q.value=.8;b.connect(bp).connect(bg).connect(a.bowl);b.start(t);hitAt=performance.now()/1000}
 /* a bowl rings in four lobes, so it wavers four times for each trip round the rim */
 const singBeat=()=>S.bowl.spd*4,hz1=v=>v.toFixed(v<1?2:1)+' Hz';
-function sing(on=!singV){const a=audio(),x=a.x;if(on&&playing)play(false);
- if(singV){const q=singV;singV=null;to(q.g.gain,0,slow(.7));q.o.forEach(o=>o.stop(x.currentTime+5+XF*2.3))}
- if(on){const m=MATS[S.bowl.mat],g=a.g(0),am=a.g(1),pan=x.createStereoPanner(),ears=x.createChannelMerger(2),o=[];
-  m.p.slice(0,3).forEach(([r,l],i)=>[-1,1].forEach(d=>{const q=x.createOscillator(),k=a.g(i?l*.13:.7);q.frequency.value=bowlHz()*r+d*singBeat()/2;q.connect(k).connect(ears,0,d<0?0:1);q.start();o.push(q)}));
-  const l1=x.createOscillator(),l2=x.createOscillator(),d1=a.g(0),d2=a.g(0);l1.connect(d1).connect(am.gain);l2.connect(d2).connect(pan.pan);l1.start();l2.start();
-  ears.connect(g).connect(am).connect(pan).connect(a.bowl);singV={g,am,d1,d2,l1,l2,o:[...o,l1,l2],m};singSet(slow(1.4))}
- air();every();drawPlay();drawRead();if(FS)drawFs()}
-function singSet(t=.1){if(!singV)return;const b=S.bowl,v=singV;to(v.g.gain,b.slev**2*.36*care(bowlHz()),t);to(v.l1.frequency,singBeat(),.2);singTune(.2);drawRead();to(v.l2.frequency,b.spd,.2);to(v.am.gain,1-.3*b.mov,.2);to(v.d1.gain,.3*b.mov,.2);to(v.d2.gain,.65*b.mov,.2)}
-function singTune(t=.05){if(!singV)return;singV.o.slice(0,-2).forEach((q,i)=>to(q.frequency,bowlHz()*singV.m.p[i>>1][0]+(i%2?1:-1)*singBeat()/2,t))}
-let evT;function every(now){clearInterval(evT);if((playing||singV)&&S.bowl.every&&!M){if(now)strike();evT=setInterval(()=>strike(),S.bowl.every*1000)}}
+const turn=p=>{const c=A.x.createOscillator(),w=A.x.createPeriodicWave(new Float32Array([0,Math.sin(p)]),new Float32Array([0,Math.cos(p)]),{disableNormalization:true});c.setPeriodicWave(w);return c};
+/* each mallet starts at its own place on the rim, so the swells pass from bowl to bowl */
+const place_=l=>Math.max(0,S.layers.indexOf(l))*.382%1;
+function bowlOn(l,tapped,wait){const a=A,x=a.x,m=MATS[S.bowl.mat],g=a.g(0),am=a.g(1),pan=x.createStereoPanner(),ears=x.createChannelMerger(2),o=[],k=[],p=place_(l)*TAU,hz=bowlHz(l);
+ m.p.slice(0,3).forEach(([r,lv],i)=>{if(hz*r>15000)return;[-1,1].forEach(d=>{const q=x.createOscillator(),n=a.g(i?0:.7);q.frequency.value=hz*r+d*singBeat()/2;q.connect(n).connect(ears,0,d<0?0:1);q.start();o.push([q,r,d]);if(i)k.push([n,lv*.13])})});
+ const l1=turn(p*4),l2=turn(p),d1=a.g(0),d2=a.g(0);l1.connect(d1).connect(am.gain);l2.connect(d2).connect(pan.pan);l1.start();l2.start();ears.connect(g).connect(am).connect(pan).connect(a.bowl);
+ bowls.set(l,{g,am,pan,d1,d2,l1,l2,o,k,hz,at:x.currentTime+wait,rise:tapped?slow(.8):slow(wait||!J&&!XF?2.2:1.4)});if(tapped)tap(hz,(l.vol/bref)/Math.sqrt(Math.max(1,bowls.size)),wait)}
+function bowlOff(l){const v=bowls.get(l);if(!v)return;bowls.delete(l);const t=A.x.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,slow(.7));[...v.o.map(q=>q[0]),v.l1,v.l2].forEach(q=>q.stop(t+5+XF*2.3))}
+/* makes exactly these tones sing. Tapped bowls are woken from low to high, like a hand passing along a row */
+function singers(L,{steady=playing,tapped=false,fresh=false}={}){audio();for(const [l] of bowls)if(fresh||!L.includes(l))bowlOff(l);
+ const add=L.filter(l=>!bowls.has(l)).sort((a,b)=>a.hz-b.hz),top=Math.max(.05,...add.map(l=>l.vol));bref=bowls.size?Math.max(bref,top):top;add.forEach((l,i)=>bowlOn(l,tapped,i*(tapped?.34:.2)));
+ steady===playing?sync():(tones(steady),sync());shown_()}
+const tapStart=()=>S.begin==='tap';
+function singAll(){const L=heardLayers();held=null;if(!L.length)return toast('Unmute a layer first');allSung()?singers([]):singers(L,{steady:false,tapped:tapStart()})}
+function singOne(i){const l=S.layers[i];if(!l)return;held=null;const L=[...bowls.keys()];bowls.has(l)?singers(L.filter(q=>q!==l)):(l.on=true,singers([...L,l],{tapped:tapStart()}))}
+/* level, balance and mute belong to the tone; the more bowls, the softer each one and its upper ringing */
+function singSet(t=.1){if(!A||!bowls.size)return;const b=S.bowl,n=heardLayers().filter(l=>bowls.has(l)).length||1,now=A.x.currentTime;for(const [l,v] of bowls){const at=Math.max(now,v.at),q=now<v.at+v.rise*3?v.rise:Math.max(t,slow(.1)),lv=l.on?b.slev**2*.36*care(bowlHz(l))*Math.min(1.5,l.vol/bref)/Math.sqrt(n):0;
+  v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(lv,at,q);to(v.l1.frequency,singBeat(),.2);to(v.l2.frequency,b.spd,.2);to(v.am.gain,1-.3*b.mov,.2);to(v.d1.gain,.3*b.mov,.2);to(v.d2.gain,.65*b.mov*(1-Math.abs(l.bal)),.2);to(v.pan.pan,l.bal,.2);v.k.forEach(([g,x])=>to(g.gain,x/Math.sqrt(n),.4))}singTune(.2);drawRead();$('#chips').style.setProperty('--turn',(1/b.spd).toFixed(2)+'s')}
+function singTune(t=.05){for(const [l,v] of bowls){v.hz=bowlHz(l);v.o.forEach(([q,r,d])=>to(q.frequency,v.hz*r+d*singBeat()/2,t))}}
+let evT;function every(now){clearInterval(evT);if((playing||bowls.size)&&S.bowl.every&&!M){if(now)strike();evT=setInterval(()=>strike(),S.bowl.every*1000)}}
 /* sleep timer */
 let sleepEnd=0;
 function sleep(min){const a=audio();a.sleep.gain.cancelScheduledValues(0);ramp(a.sleep.gain,1,.3);sleepEnd=min?Date.now()+min*6e4:0;
- if(min){if(!playing&&!singV)play(true);if(S.tend==='fade'){const f=Math.min(300,min*15),t=a.x.currentTime+min*60;a.sleep.gain.setValueAtTime(1,t-f);a.sleep.gain.linearRampToValueAtTime(0,t)}else if(S.bells)strike()}tick()}
-function tick(){const l=Math.ceil((sleepEnd-Date.now())/6e4);if(sleepEnd&&Date.now()>=sleepEnd){sleepEnd=0;J=M=null;drawBeads();drawSes();room();if(S.tend==='bell')quiet(6,true);else{singV?sing(false):play(false);setTimeout(()=>{A.sleep.gain.cancelScheduledValues(0);to(A.sleep.gain,1,.1)},1500)}}
+ if(min){if(!playing&&!bowls.size)carryOn();if(S.tend==='fade'){const f=Math.min(300,min*15),t=a.x.currentTime+min*60;a.sleep.gain.setValueAtTime(1,t-f);a.sleep.gain.linearRampToValueAtTime(0,t)}else if(S.bells)strike()}tick()}
+function tick(){const l=Math.ceil((sleepEnd-Date.now())/6e4);if(sleepEnd&&Date.now()>=sleepEnd){sleepEnd=0;J=M=null;drawBeads();drawSes();room();if(S.tend==='bell')quiet(6,true);else{rest();setTimeout(()=>{A.sleep.gain.cancelScheduledValues(0);to(A.sleep.gain,1,.1)},1500)}}
  $('#timer').textContent=sleepEnd?`${l} min left`:'Timer';$('#timer').classList.toggle('on',!!sleepEnd)}
 setInterval(tick,1000);
 
@@ -639,7 +669,7 @@ function updUI(){const v=UPD.v,b=(a,t)=>`<button class="pill gap" data-act="${a}
 async function upcheck(){say('check');try{const r=await fetch(REL.home+'version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json();
  if(!(v.build>REL.build))say('last');else if(REL.kind==='docker')say('docker');else if(SHELL&&v.shell>SHELL.shell())say('shell',{v});else say('new',{v})}catch{say('off')}}
 async function upget(){const v=UPD.v;if(!v)return;if(!SHELL){location.reload();return}say('get');try{const r=await fetch(REL.home+v.page,{cache:'no-store'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
- if(b.length!==v.size||sha256(b)!==v.sha256)return say('bad');singV?sing(false):playing&&play(false);setTimeout(()=>SHELL.install(v.build,new TextDecoder().decode(b)),400)}catch{say('off')}}
+ if(b.length!==v.size||sha256(b)!==v.sha256)return say('bad');rest();setTimeout(()=>SHELL.install(v.build,new TextDecoder().decode(b)),400)}catch{say('off')}}
 function upopen(){const k=/Android/.test(navigator.userAgent)?'android':/Mac/.test(navigator.userAgent)?'mac':'windows';SHELL?.open(UPD.v.downloads[k])}
 
 /* ---------- interface ---------- */
@@ -657,16 +687,19 @@ function drawRim(){const m=MATS[S.bowl.mat].c;
 /* the reading shrinks to fit its row, whatever the typeface or the number */
 const fitHz=()=>{const e=$('#hz'),room=$('#hzw').clientWidth-$('#hzw span').offsetWidth-10;e.style.fontSize='';e.style.width='0';let w=e.scrollWidth+3;if(room>40&&w>room){e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*room/w+'px';w=Math.min(room,e.scrollWidth+3)}e.style.width=w+'px'};document.fonts?.ready.then(()=>fitHz());document.fonts?.addEventListener?.('loadingdone',()=>fitHz());addEventListener('resize',()=>fitHz());
 function drawRead(force){const l=cur(),n=near(l.hz),c=Math.round(n.c*10)/10;if(force||document.activeElement!==$('#hz'))$('#hz').value=comma(l.hz.toFixed(2));fitHz();
- $('#sub').textContent=l.hz<20?`Too low to hear as a tone${S.dig?`. Number ${rootOf(l.hz).n}`:''}`:l.hz<70&&!singV?`${noteName(n.s)}${n.o}${S.dig?`, number ${rootOf(l.hz).n}`:''}. Use headphones`:`${noteName(n.s)}${n.o}${Math.abs(c)<.5?'':`, ${Math.abs(c).toFixed(0)} cents ${c>0?'above':'below'}`}${S.dig?`, number ${rootOf(l.hz).n}`:''}${singV?`. Beating at ${hz1(singBeat())}`:''}`}
+ $('#sub').textContent=l.hz<20?`Too low to hear as a tone${S.dig?`. Number ${rootOf(l.hz).n}`:''}`:l.hz<70&&!bowls.has(l)?`${noteName(n.s)}${n.o}${S.dig?`, number ${rootOf(l.hz).n}`:''}. Use headphones`:`${noteName(n.s)}${n.o}${Math.abs(c)<.5?'':`, ${Math.abs(c).toFixed(0)} cents ${c>0?'above':'below'}`}${S.dig?`, number ${rootOf(l.hz).n}`:''}${bowls.has(l)?`. Beating at ${hz1(singBeat())}`:''}`}
 /* the bowl gives up just enough height for a second row of tones or the turns slider */
-const room=()=>document.body.style.setProperty('--rows',340+(S.view==='orbit'?46:S.view==='vortex'?108:0)+(S.layers.length>5?64:0)+(J||M?70:0)+(J?.steps.some(s=>s.say)?26:0)+'px');
-function drawChips(){const cells=S.layers.length>5?12:6;let h='';for(let i=0;i<cells;i++){const l=S.layers[i],on=i===S.sel;h+=l?`<div style="--c:${COL[i]}"><button data-act="sel" data-v="${i}" class="${on?'sel':''} ${l.on?'':'off'} ${fmt(l.hz).length>6?'long':''}" aria-label="Layer ${i+1}, ${fmt(l.hz)} hertz" aria-pressed="${on}"><i></i>${fmt(l.hz)}</button>${on&&S.layers.length>1?`<button class="x" data-act="rm" data-v="${i}" aria-label="Remove ${fmt(l.hz)} hertz"><span>×</span></button>`:''}</div>`:i===S.layers.length&&i<MAX?`<div><button class="add" data-act="add" aria-label="Add a layer">+</button></div>`:`<div><button class="none" disabled aria-hidden="true"></button></div>`}$('#chips').innerHTML=h;room()}
+const room=()=>document.body.style.setProperty('--rows',380+(S.view==='orbit'?46:S.view==='vortex'?108:0)+(S.layers.length>5?104:0)+(J||M?70:0)+(J?.steps.some(s=>s.say)?26:0)+'px');
+const MALLET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7.500"/><circle cx="17.500" cy="6.500" r="3.400" fill="currentColor" stroke="none"/></svg>';
+function drawChips(){const f=document.activeElement,fk=f?.closest?.('#chips')?[f.dataset.act,f.dataset.v]:null;const cells=S.layers.length>5?12:6;let h='';for(let i=0;i<cells;i++){const l=S.layers[i],on=i===S.sel;h+=l?`<div style="--c:${COL[i]}"><button data-act="sel" data-v="${i}" class="${on?'sel':''} ${l.on?'':'off'} ${fmt(l.hz).length>6?'long':''}" aria-label="Layer ${i+1}, ${fmt(l.hz)} hertz" aria-pressed="${on}"><i></i>${fmt(l.hz)}</button>${on&&S.layers.length>1?`<button class="x" data-act="rm" data-v="${i}" aria-label="Remove ${fmt(l.hz)} hertz"><span>×</span></button>`:''}<button class="sg" data-act="sing1" data-v="${i}" aria-pressed="${bowls.has(l)}" aria-label="Sing ${fmt(l.hz)} hertz" title="Sing this tone">${MALLET}</button></div>`:i===S.layers.length&&i<MAX?`<div><button class="add" data-act="add" aria-label="Add a layer">+</button></div>`:`<div><button class="none" disabled aria-hidden="true"></button></div>`}$('#chips').innerHTML=h;$('#chips').style.setProperty('--turn',(1/S.bowl.spd).toFixed(2)+'s');if(fk)[...$('#chips').querySelectorAll('button')].find(b=>b.dataset.act===fk[0]&&b.dataset.v===fk[1])?.focus({preventScroll:true});room()}
 const toastEl=$('#toast');let toastT;function toast(t,undo){const e=toastEl;(document.querySelector('dialog[open]')||document.body).append(e);e.textContent=t;e.style.paddingRight=undo?'':'18px';if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{e.classList.remove('on');undo()};e.append(b)}else e.style.paddingBlock='12px';if(undo)e.style.paddingBlock='';e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),5000)}
 const PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
-function drawPlay(){const p=$('#play'),g=$('#sing'),sv=!!singV;p.innerHTML=(playing?PAUSE:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.860l12.600-7.800a1 1 0 0 0 0-1.720L8.500 3.340A1 1 0 0 0 7 4.200Z"/></svg>')+(playing?'Pause':'Play');
- g.innerHTML=(sv?PAUSE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="18" cy="6" r="3.600" fill="currentColor" stroke="none"/></svg>')+(sv?'Pause':'Sing');
- p.classList.toggle('on',playing);g.classList.toggle('on',sv);p.setAttribute('aria-label',playing?'Pause the tones':'Play the tones');g.setAttribute('aria-label',sv?'Pause the singing bowl':'Circle the rim so the bowl sings');$('#mal').classList.toggle('on',sv);tell()}
-const tell=()=>{if(!NAT)return;try{NAT.state(playing||!!singV,tx(J?J.name:S.nid?S.nid.slice(2):singV?'Singing bowl':'Tarn'),S.layers.filter(l=>l.on).map(l=>comma(num(l.hz))).join(', ')+' Hz')}catch{}};
+function drawPlay(){const p=$('#play'),g=$('#sing'),sv=allSung(),many=S.layers.length>1;p.innerHTML=(playing?PAUSE:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.860l12.600-7.800a1 1 0 0 0 0-1.720L8.500 3.340A1 1 0 0 0 7 4.200Z"/></svg>')+(playing?'Pause':'Play');
+ g.innerHTML=(sv?PAUSE:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="18" cy="6" r="3.600" fill="currentColor" stroke="none"/></svg>')+(sv?'Pause':many?'Sing all':'Sing');
+ p.classList.toggle('on',playing);g.classList.toggle('on',sv);p.setAttribute('aria-label',playing?'Pause the tones':'Play the tones');g.setAttribute('aria-label',sv?many?'Pause the singing bowls':'Pause the singing bowl':many?'Sing together, every tone at once':'Circle the rim so the bowl sings');mallets();tell()}
+/* one mallet for each singing tone. Alone it is plain wood; together each wears its tone's colour */
+function mallets(){const L=[...bowls.keys()].filter(l=>S.layers.includes(l)),m=$('#mal');m.classList.toggle('on',L.length>0);if(L.length)m.innerHTML=L.map(l=>`<span style="transform:rotate(${(L.length>1?place_(l)*360:0).toFixed(1)}deg)${L.length>1?`;--c:${COL[S.layers.indexOf(l)]}`:''}"><i></i></span>`).join('')}
+const tell=()=>{if(!NAT)return;try{NAT.state(playing||bowls.size>0,tx(J?J.name:S.nid?S.nid.slice(2):bowls.size?'Singing bowl':'Tarn'),S.layers.filter(l=>l.on).map(l=>comma(num(l.hz))).join(', ')+' Hz')}catch{}};
 const drawVol=()=>document.querySelectorAll('[data-r=master]').forEach(e=>{e.value=S.master;e.style.setProperty('--p',S.master*100+'%');e.nextElementSibling.textContent=pc(S.master)});
 const drawTurns=()=>{const e=$('#trnM');e.value=S.trn;e.style.setProperty('--p',(S.trn-6)/234*100+'%');e.nextElementSibling.textContent=S.trn};
 const drawViews=()=>{const orb=S.view==='orbit';$('#tr').hidden=!orb;$('#vx').hidden=S.view!=='vortex';room();drawTurns();drawVx();$('#exp').hidden=!['orbit','seeds','vortex'].includes(S.view);$('#views').innerHTML=Object.entries(VIEWS).map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${S.view===k}">${n}</button>`).join('')};
@@ -694,7 +727,7 @@ tones(){const l=cur();let h=seg('set',{scale:'432 scale',solf:'Solfeggio',chak:'
 layers(){return (layout()==='adv'?'':rng('master','Volume',S.master,0,1,.01,pc(S.master)))+(layout()==='adv'?S.layers.map(compact).join(''):S.layers.map((l,i)=>`<div class="lay" style="--c:${COL[i]}"><div class="top"><i></i><b>${fmt(l.hz)} Hz</b><button data-act="mute" data-v="${i}">${l.on?'Mute':'Unmute'}</button>${S.layers.length>1?`<button data-act="rm" data-v="${i}">Remove</button>`:''}</div>${rng('vol'+i,'Level',l.vol,0,1,.01,pc(l.vol))}${rng('bal'+i,'Balance',l.bal,-1,1,.02,balT(l.bal))}${seg('wave'+i,{sine:'Sine',triangle:'Tri',square:'Square',sawtooth:'Saw',pulse:'Pulse'},l.wave)}</div>`).join(''))+(S.layers.length<MAX?'<button class="go gap" data-act="add">Add a layer</button>':'')},
 bowls(){const b=S.bowl;return `<section><div class="bowls">${Object.keys(MATS).map(k=>`<button data-act="mat" data-v="${k}" aria-pressed="${b.mat===k}">${bowlSvg(k)}${MATS[k].n}</button>`).join('')}</div>
  <span class="lab">Pitch against the selected tone</span>${seg('shift',[['-1','Octave below'],['0','Same'],['1','Octave above']],b.shift)}</section>
- <section><h3>Sing</h3>${rng('slev','Level',b.slev,0,1,.01,pc(b.slev))}${rng('spd','One circle',spdP(b.spd),0,1,.005,spdT(b.spd))}<p class="soft" id="spn" style="margin-bottom:6px">${spdN()}</p>${rng('mov','Movement',b.mov,0,1,.01,pc(b.mov))}</section>
+ <section><h3>Sing</h3><span class="lab" style="margin-top:0">Begin with</span>${seg('begin',{rub:'Rubbing alone',tap:'A tap'},S.begin)}<p class="soft gap">${S.begin==='tap'?'The mallet strikes first, so the bowl speaks at once. Several bowls are woken one after another.':'The mallet only circles, and the sound grows out of silence.'}</p>${rng('slev','Level',b.slev,0,1,.01,pc(b.slev))}${rng('spd','One circle',spdP(b.spd),0,1,.005,spdT(b.spd))}<p class="soft" id="spn" style="margin-bottom:6px">${spdN()}</p>${rng('mov','Movement',b.mov,0,1,.01,pc(b.mov))}</section>
  <section><h3>Strike</h3>${rng('bvol','Level',b.vol,0,1,.01,pc(b.vol))}<span class="lab">Mallet</span>${seg('mallet',{felt:'Felt',wood:'Wood'},b.mallet)}<span class="lab">Strike by itself during Play or Sing</span>${seg('every',[[0,'Never'],[8,'8 s'],[15,'15 s'],[30,'30 s'],[60,'1 min']],b.every)}</section>`},
 space(){return `<section><h3>Reverb</h3>${seg('space',Object.fromEntries(Object.entries(SPACES).map(([k,v])=>[k,v[0]])),S.space.kind)}${rng('mix','Amount',S.space.mix,0,1,.01,pc(S.space.mix))}</section>
  <section><h3>Beat</h3>${seg('beat',{off:'Off',binaural:'Binaural',pulse:'Pulse'},S.beat.mode)}${rng('bhz','Rate',beatS(S.beat.hz),0,1,.002,S.beat.mode==='binaural'&&S.layers.some(l=>l.beat!=null)?'Mixed':S.beat.hz+' Hz')}<p class="soft">${S.beat.mode==='binaural'?'Wear headphones. Each ear needs its own tone.':S.beat.mode==='pulse'?'Tones swell in and out at this rate.':'Beats shape the Play tones. Binaural needs headphones, Pulse works on speakers.'}</p></section>
@@ -714,11 +747,13 @@ function drawDlg(){$('#set').innerHTML=`<h2>Settings</h2>${dkS==='available'||dk
  <span class="lab">Scale tuning, always A = 432 Hz</span>${seg('tuning',{pyth:'Pythagorean',equal:'Equal'},S.tuning)}<p class="soft gap">${S.tuning==='pyth'?'Built from pure 3:2 fifths. Middle C is exactly 256 Hz.':'Twelve even steps. Middle C is 256.87 Hz.'}</p>
  <h3>Numbers</h3><span class="lab" style="margin-top:0">Letters</span>${seg('letters',{pyth:'Pythagorean',chal:'Chaldean'},S.letters)}<p class="soft gap">${S.letters==='chal'?'An older table, matched by sound. No letter is given 9.':'A is 1, B is 2, on to I as 9, then round again.'}</p>${sw('info','Explain the numbers',S.info)}${sw('dig','Show the number of each tone',S.dig)}
  <h3>Library</h3>${sw('aim','Describe presets and journeys',S.aim)}
- <h3>Visuals</h3>${sw('calm','Hold the visuals still',S.calm)}<span class="lab">Sand table</span>${rng('tbd','Diameter',S.table.d,30,150,1,S.table.d+' cm')}${rng('tbb','Ball',S.table.ball,4,25,1,S.table.ball+' mm')}<div id="k"><h3>Keyboard</h3><dl><dt>Space bar</dt><dd>Play or pause</dd><dt>S</dt><dd>Sing or pause</dd><dt>B</dt><dd>Strike the bowl</dd><dt>F</dt><dd>Full screen visual, scroll or pinch to zoom</dd><dt>Delete key</dt><dd>Remove the selected layer</dd><dt>Left, right</dt><dd>Tune by 0.1 Hz, with Shift by 1 Hz</dd><dt>Up, down</dt><dd>Move one octave</dd><dt>1 to 9</dt><dd>Choose a layer</dd></dl></div>${REL.home?`<h3>Version</h3><div id="upd">${updUI()}</div>`:''}<button class="go" data-act="close">Done</button>`;
+ <h3>Visuals</h3>${sw('calm','Hold the visuals still',S.calm)}<span class="lab">Sand table</span>${rng('tbd','Diameter',S.table.d,30,150,1,S.table.d+' cm')}${rng('tbb','Ball',S.table.ball,4,25,1,S.table.ball+' mm')}<div id="k"><h3>Keyboard</h3><dl><dt>Space bar</dt><dd>Play or pause</dd><dt>S</dt><dd>Sing together, or pause the bowls</dd><dt>Shift and S</dt><dd>Sing the selected tone</dd><dt>B</dt><dd>Strike the bowl</dd><dt>F</dt><dd>Full screen visual, scroll or pinch to zoom</dd><dt>Delete key</dt><dd>Remove the selected layer</dd><dt>Left, right</dt><dd>Tune by 0.1 Hz, with Shift by 1 Hz</dd><dt>Up, down</dt><dd>Move one octave</dd><dt>1 to 9</dt><dd>Choose a layer</dd></dl></div>${REL.home?`<h3>Version</h3><div id="upd">${updUI()}</div>`:''}<button class="go" data-act="close">Done</button>`;
  $('#sleep').innerHTML=`<h2>Timer</h2>${seg('tend',{fade:'Fade to sleep',bell:'End with a bell'},S.tend)}<p class="soft gap">${S.tend==='fade'?'The sound fades away slowly, over as much as the last five minutes.':S.bells?'A strike opens the session and another closes it.':'The bells are turned off in Settings, so the sound will simply fade.'}</p><div class="ngrid gap">${[5,11,15,22,30,33,45,60,75,90,108,120].map(m=>`<button data-act="slp" data-v="${m}">${m}<small>min</small></button>`).join('')}</div>${sleepEnd?'<button class="pill gap" data-act="slp" data-v="0">Turn the timer off</button>':''}<button class="go" data-act="close">Done</button>`}
 function tune(hz,note=null,quiet){if(J){endJ();toast('Journey ended. The sound stays as it was')}const l=cur();l.hz=note?noteHz(note):Math.round(clamp(hz,.1,22000)*1000)/1000;l.note=note;if(note)S.oct=clamp(note[1],0,9);sync();singTune();drawRim();drawRead(!quiet);drawChips();drawPanel('tones');if(!drag)drawPanel('numbers');if(layout()==='adv'||!drag)drawPanel('layers');keep()}
 function all(){retune();S.sel=clamp(S.sel,0,S.layers.length-1);drawRim();drawRead(true);drawChips();drawVol();drawPlay();drawViews();drawTabs();place();drawDlg();keep()}
-function load(p){J=M=null;drawBeads();drawSes();XF=S.xfade;p.bowl={...base.bowl,...p.bowl};Object.assign(S,clone({layers:p.layers,noise:p.noise,beat:p.beat,space:p.space,bowl:p.bowl,view:p.view}),{sel:0});retune();if(A){setNoise();setSpace();setBeat();sync()}if(p.start==='sing')sing(true);else if(!playing)play(true);else every(true);XF=0;all()}
+/* a sound remembers which of its tones are sung. Those saved before that knew only one bowl, on the first tone */
+const kept=()=>S.layers.map(l=>({...l,sing:bowls.has(l)||undefined})),wants=(p,L)=>{const w=L.filter((_,i)=>p.layers[i]?.sing);return w.length?w:p.start==='sing'?[L[0]]:[]};
+function load(p,jr){const quietly=jr||playing||bowls.size>0;held=null;J=M=null;drawBeads();drawSes();XF=S.xfade;p.bowl={...base.bowl,...p.bowl};Object.assign(S,clone({layers:p.layers,noise:p.noise,beat:p.beat,space:p.space,bowl:p.bowl,view:p.view}),{sel:0});retune();if(A){setNoise();setSpace();setBeat();sync()}const W=wants(p,S.layers);if(W.length)singers(W,{steady:p.start!=='sing',tapped:!quietly&&tapStart()});else if(!playing)play(true);else every(true);XF=0;all()}
 const oct=d=>{const l=cur();l.note?(l.note[1]+d>=-1&&l.note[1]+d<=10&&tune(0,[l.note[0],l.note[1]+d])):tune(l.hz*2**d)};
 const ACT={play:()=>play(),oct:v=>oct(+v),nudge:v=>tune(cur().hz+v*.1),sel:v=>{S.sel=+v;const n=cur().note;if(n)S.oct=clamp(n[1],0,9);all();singTune()},
  add(){if(S.layers.length>=MAX)return;endJ();const n=near(cur().hz*1.5);S.layers.push(lay([n.s,n.o],.4));S.sel=S.layers.length-1;retune();sync();all()},
@@ -727,12 +762,12 @@ const ACT={play:()=>play(),oct:v=>oct(+v),nudge:v=>tune(cur().hz+v*.1),sel:v=>{S
  octv:v=>{S.oct=clamp(S.oct+ +v,0,9);drawPanel();keep()},note:v=>tune(0,[+v,S.oct]),fix:v=>tune(+v),chak:v=>tune(0,[+v,4]),snap(){S.snap=!S.snap;drawPanel();keep()},
  mute:v=>{const l=S.layers[v];l.on=!l.on;sync();all()},rm:v=>{v=+v;if(S.layers.length<2)return;endJ();const [l]=S.layers.splice(v,1),was=S.sel;if(S.sel>=v&&S.sel)S.sel--;sync();all();singTune();toast(`Removed ${fmt(l.hz)} Hz`,()=>{if(S.layers.length>=MAX)return;S.layers.splice(Math.min(v,S.layers.length),0,l);S.sel=was;sync();all();singTune()})},
  layout:v=>{S.lay=v;place();drawTabs();drawDlg();keep()},export:()=>openExport(),
- mat:v=>{S.bowl.mat=v;if(singV)sing(true);else strike();drawRim();drawPanel('bowls');keep()},sing:()=>sing(),mallet:v=>{S.bowl.mallet=v;drawPanel('bowls');strike();keep()},shift:v=>{S.bowl.shift=+v;drawPanel('bowls');if(singV){singTune();singSet()}else strike();keep()},every:v=>{S.bowl.every=+v;drawPanel('bowls');every(true);keep()},
+ mat:v=>{S.bowl.mat=v;if(bowls.size)singers([...bowls.keys()],{fresh:true});else strike();drawRim();drawPanel('bowls');keep()},sing:()=>singAll(),sing1:v=>singOne(+v),begin:v=>{S.begin=v;drawPanel('bowls');keep()},mallet:v=>{S.bowl.mallet=v;drawPanel('bowls');strike();keep()},shift:v=>{S.bowl.shift=+v;drawPanel('bowls');if(bowls.size){singTune();singSet()}else strike();keep()},every:v=>{S.bowl.every=+v;drawPanel('bowls');every(true);keep()},
  space:v=>{S.space.kind=v;setSpace();drawPanel();keep()},beat:v=>{S.beat.mode=v;setBeat();drawPanel();keep()},
  pg:v=>{S.pg=v;PQ='';drawPanel('saved');keep()},mine:v=>{S.nid='y:'+S.saved[v].name;seen(S.nid);load({...clone(S.saved[v]),view:S.view})},built:v=>{S.nid='b:'+BUILT[v][0];seen(S.nid);load({...clone(base),view:S.view,...clone(BUILT[v][2])})},del:v=>{const [p]=S.saved.splice(v,1);drawPanel('saved');keep();toast(`Deleted ${p.name}`,()=>{S.saved.splice(v,0,p);drawPanel('saved');keep()})},
  tuning:v=>{S.tuning=v;all();sync();singTune()},calm(){S.calm=!S.calm;drawDlg();keep()},slp:v=>{sleep(+v);$('#sleep').close()},dlg:v=>{drawDlg();$('#'+v).showModal()},close(){document.querySelectorAll('dialog[open]').forEach(d=>d.close())}};
 document.addEventListener('click',e=>{if(e.target.tagName==='DIALOG')return e.target.close();const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,w=a.match(/^wave(\d+)$/);if(w){S.layers[w[1]].wave=b.dataset.v;sync();drawPanel();keep()}else ACT[a]?.(b.dataset.v)});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){const n=$('#sn').value.trim()||tx(`Sound ${S.saved.length+1}`);S.saved.unshift(clone({name:n,layers:S.layers,noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,view:S.view,start:singV?'sing':'play'}));drawPanel();keep()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){const n=$('#sn').value.trim()||tx(`Sound ${S.saved.length+1}`);S.saved.unshift(clone({name:n,layers:kept(),noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,view:S.view,start:bowls.size&&!playing?'sing':'play'}));drawPanel();keep()}});
 document.addEventListener('input',e=>{if(e.target.id==='ps'){PQ=e.target.value;$('#pl').innerHTML=plist();document.querySelectorAll('#pgs button').forEach(b=>b.setAttribute('aria-pressed',!PQ&&b.dataset.v===S.pg));return}const k=e.target.dataset.r;if(!k)return;const v=+e.target.value,o=e.target.nextElementSibling,t=e.target;t.style.setProperty('--p',(v-t.min)/(t.max-t.min)*100+'%');if(XIN[k]){XIN[k](v,o);keep();return}let m;
  if(k==='master'){S.master=v;setMaster();drawVol()}else if(m=k.match(/^(vol|bal)(\d+)$/)){S.layers[m[2]][m[1]]=v;sync();o.textContent=m[1]==='vol'?pc(v):layout()==='adv'?balS(v):balT(v)}
  else if(k==='mix'){S.space.mix=v;setSpace();o.textContent=pc(v)}else if(k==='bhz'){S.beat.hz=beatHz(v);S.layers.forEach(l=>delete l.beat);if(A){to(A.lfo.frequency,S.beat.hz);sync()}o.textContent=S.beat.hz+' Hz'}
@@ -742,7 +777,7 @@ $('#hz').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('#hz').addEventListener('change',e=>{const v=parseFloat(e.target.value.replace(',','.'));if(v>0)tune(v);else drawRead(true)});
 $('#tap').addEventListener('click',()=>strike());
 document.addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range])')||document.querySelector('dialog[open]'))return;const r=e.target.matches('input');
- if(e.key===' '){if(e.target.closest('button'))e.target.blur();e.preventDefault();singV?sing(false):play()}else if(e.key==='b'||e.key==='B')strike();else if(e.key==='s'||e.key==='S')sing();else if(e.key==='Delete'||e.key==='Backspace')ACT.rm(S.sel);else if(/^[1-9]$/.test(e.key)&&S.layers[e.key-1])ACT.sel(e.key-1);
+ if(e.key===' '){if(e.target.closest('button'))e.target.blur();e.preventDefault();playing||bowls.size?rest():carryOn()}else if(e.key==='b'||e.key==='B')strike();else if(e.key==='S')singOne(S.sel);else if(e.key==='s')singAll();else if(e.key==='Delete'||e.key==='Backspace')ACT.rm(S.sel);else if(/^[1-9]$/.test(e.key)&&S.layers[e.key-1])ACT.sel(e.key-1);
  else if(!r&&e.key.startsWith('Arrow')){e.preventDefault();e.key==='ArrowUp'?oct(1):e.key==='ArrowDown'?oct(-1):tune(cur().hz+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?1:.1))}});
 /* turning the rim: one turn is one octave */
 let drag=null;const pa=e=>{const r=$('#rim').getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))};
@@ -765,10 +800,15 @@ function listen(now,dt){
  heard=0;for(const q of slots){q.v+=(q.t-q.v)*Math.min(1,dt*(q.t>q.v?9:4.5));q.f*=(q.tf/q.f)**Math.min(1,dt*10);if(q.v>heard)heard=q.v}roar+=(roarT-roar)*Math.min(1,dt*3)}
 const lead=()=>slots.reduce((a,b)=>b.v>a.v?b:a);
 /* line figures (orbit, knot) follow the layers, or the bowl while it sings or rings */
-let shown='layers',figA=1;
+let shown='layers',figA=1,figOf=()=>S.layers.filter(l=>l.on&&l.vol>0);
 const ringing=now=>now-hitAt<MATS[S.bowl.mat].p[0][2]*clamp((256/bowlHz())**.45,.45,1.7)*.6;
-const bowlParts=()=>{const m=MATS[S.bowl.mat];return m.p.map(([r,l],i)=>({hz:bowlHz()*r,vol:l,on:true,wave:'sine',c:`color-mix(in oklab,${m.c} ${90-i*18}%,#c3e3a1)`}))};
-const mix=()=>shown==='bowl'?bowlParts():S.layers.filter(l=>l.on&&l.vol>0);
+const bowlParts=b=>{const m=MATS[S.bowl.mat];return m.p.map(([r,l],i)=>({hz:bowlHz(b)*r,vol:l,on:true,wave:'sine',c:`color-mix(in oklab,${m.c} ${90-i*18}%,#c3e3a1)`}))};
+const steady_=()=>S.layers.filter(l=>l.on&&l.vol>0);
+/* one bowl alone shows its own ringing; several, or bowls over steady tones, show every tone at the pitch it sounds */
+function figure(now){const L=heardLayers().filter(l=>bowls.has(l));if(L.length===1&&!playing)return ['bowl'+S.layers.indexOf(L[0]),()=>S.layers.includes(L[0])?bowlParts(L[0]):steady_()];
+ if(L.length)return ['mix'+L.map(l=>S.layers.indexOf(l)).join()+playing,()=>steady_().filter(l=>playing||L.includes(l)).map(l=>L.includes(l)?{...l,hz:bowlHz(l),wave:'sine',c:COL[S.layers.indexOf(l)]}:l)];
+ return !playing&&ringing(now)?['bowl',()=>bowlParts()]:['layers',steady_]}
+const mix=()=>figOf();
 const colr=l=>l.c||COL[S.layers.indexOf(l)]||COL[0];
 
 /* ---------- visuals ---------- */
@@ -844,9 +884,9 @@ wave(){ground(c2,W,'#0b4650','#03222b');const ls=mix();if(!ls.length)return;cons
 let mal=0;
 let DOZE=false; // the phone app stops drawing while its window is away; the sound carries on
 function frame(now){requestAnimationFrame(frame);if(DOZE)return;now/=1000;const dt=Math.min(.05,Math.max(0,now-last));last=now;listen(now,dt);breathe(dt);
- const bowl=singV||!playing&&ringing(now),on=playing||bowl;act+=((on?1:0)-act)*Math.min(1,dt*2);if(!S.calm)T+=dt*(.12+.88*act);
- const want=bowl?'bowl':'layers';if(want!==shown){figA-=dt*3;if(figA<=0){figA=0;shown=want}}else figA=Math.min(1,figA+dt*1.8);
- if(singV){mal+=dt*S.bowl.spd*360;$('#mal').style.transform=`rotate(${mal%360}deg)`}
+ const on=playing||bowls.size>0||ringing(now);act+=((on?1:0)-act)*Math.min(1,dt*2);if(!S.calm)T+=dt*(.12+.88*act);
+ const [want,draw]=figure(now);if(want!==shown){figA-=dt*3;if(figA<=0){figA=0;shown=want;figOf=draw}}else figA=Math.min(1,figA+dt*1.8);
+ if(bowls.size){mal+=dt*S.bowl.spd*360;$('#mal').style.transform=`rotate(${mal%360}deg)`}
  const w=S.view==='water'&&U;glc.style.display=w?'block':'none';cv.style.display=w?'none':'block';w?water(now,dt):(DRAW[S.view]||DRAW.seeds)(dt)}
 
 /* ---------- export ---------- */
@@ -897,8 +937,8 @@ function readThr(t){const k=t.split('\n').filter(l=>l&&l[0]!=='#').map(l=>l.spli
 function drawSand(c,W,p){ground(c,W,'#dfe6cf','#a9c0ac');const R=W*.485,X=q=>W/2+q[0]*R,Y=q=>W/2-q[1]*R,w=W*.97*S.table.ball/(S.table.d*10)*.8;c.lineCap=c.lineJoin='round';
  for(let i=0;i<p.length-1;i+=36){const j=Math.min(p.length-1,i+36);for(const [dx,col,lw] of [[.55,'#eef4e0',1],[-.55,'#6f9284',1],[0,'#9db7a3',.75]]){c.strokeStyle=col;c.lineWidth=w*lw;c.lineCap=dx?'butt':'round';c.beginPath();for(let q=i;q<=j;q++)c.lineTo(X(p[q])+dx*w*.55,Y(p[q])+dx*w*.55);c.stroke()}}
  const e=p.at(-1);c.fillStyle='#28484a';c.beginPath();c.arc(X(e),Y(e),w*1.5,0,TAU);c.fill();c.fillStyle='#eaf6f0';c.beginPath();c.arc(X(e)-w*.4,Y(e)-w*.4,w*.5,0,TAU);c.fill()}
-function openExport(){const ls=clone(mix().map(l=>({hz:l.hz,vol:l.vol,on:true})));if(!ls.length&&S.view!=='vortex')return toast('Unmute a layer first');const bowl=shown==='bowl',ws=seedWaves();
- EX={view:S.view,ls,T,ws:ws.length&&heard>.08?ws:ls.map(l=>({f:l.hz,v:l.vol})),a:1,name:(bowl?[S.bowl.mat,fmt(bowlHz())]:ls.map(l=>fmt(l.hz))).join('-').replace(/\./g,'_')};drawExport();$('#export').showModal();preview()}
+function openExport(){const ls=clone(mix().map(l=>({hz:l.hz,vol:l.vol,on:true})));if(!ls.length&&S.view!=='vortex')return toast('Unmute a layer first');const bowl=shown.startsWith('bowl'),ws=seedWaves();
+ EX={view:S.view,ls,T,ws:ws.length&&heard>.08?ws:ls.map(l=>({f:l.hz,v:l.vol})),a:1,name:(bowl?[S.bowl.mat,fmt(ls[0].hz)]:ls.map(l=>fmt(l.hz))).join('-').replace(/\./g,'_')};drawExport();$('#export').showModal();preview()}
 const xfile=e=>EX.view==='vortex'?`tarn-vortex-${S.vx.n}x${S.vx.m}.${e}`:`tarn-${EX.view}-${EX.name}.${e}`;
 function drawExport(){if(!EX)return;const x=S.ex,o=EX.view==='orbit',vo=EX.view==='vortex',v=S.vx,t=x.fmt==='thr';
  $('#export').innerHTML=`<h2>Export ${EX.view}</h2><div id="xg"><canvas id="pv" width="720" height="720" role="img" aria-label="Preview of the export" class="${t?'round':''}"></canvas><div>${seg('xfmt',{png:'Image, .png',thr:'Sand table, .thr'},x.fmt)}
@@ -915,7 +955,17 @@ async function xsave(){if(!saver)return;try{if(S.ex.fmt==='thr')await saver.save
  catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app cannot save files. Open the page in a browser.':'That did not save. Try again in a moment.')}}
 for(const [a,k] of [['xfmt','fmt'],['xstyle','style'],['xbg','bg'],['xsize','size']])ACT[a]=v=>{S.ex[k]=v;drawExport();preview();keep()};ACT.xsave=xsave;Object.assign(ACT,{lang:v=>{S.lang=v;speak();all();place();keep()},upcheck,upget,upopen});
 /* what each preset and journey is for, and what each number says at each stage */
-const AIM={"Schumann cycle":"A grounding meditation. Both tones pulse at 7.83 Hz, the Earth's own rhythm, turning in opposite directions to draw both sides of the mind toward balance.",
+const AIM={"j:A circle of bowls":"Like sitting in the middle of a ring of bowls. They join one at a time, surround you, then fall silent again. Aims to leave you open, quiet and very still.",
+"Solfeggio bowls":"Release, transformation and connection, each in its own glass bowl. Aims to open the heart gently from three sides.",
+"Moonlit bowl":"A warm copper bowl over dark water. Drone and bowl both move at 2 Hz, the slow pace of deep sleep.",
+"Temple theta":"Theta from two sides at once. The drone and the bowl both beat at 6 Hz, aiming to draw you inward together.",
+"Sun and Moon bowls":"Day and night, each in its own bowl. Aims to let strength and feeling circle together until neither leads.",
+"Heart over Earth":"Love with its feet on the ground. The Earth day tone holds you steady while the heart bowl sings above it.",
+"Seven singing bowls":"A full chakra set, sung together. Aims to bring all seven centres into one slow, shared movement.",
+"Crystal choir":"A clear, high choir of crystal. Four bowls in perfect harmony aim to wash through you and leave the air bright.",
+"Two bowls, one breath":"Two bowls a perfect fifth apart, circled as slowly as a breath. Aims to let your breathing settle into theirs.",
+"Bowl over the drone":"Stillness with a voice above it. Two steady tones hold the ground while the bowl sings 432 Hz, so you can rest in one and follow the other.",
+"Schumann cycle":"A grounding meditation. Both tones pulse at 7.83 Hz, the Earth's own rhythm, turning in opposite directions to draw both sides of the mind toward balance.",
 "Theta six":"A simple doorway into deep meditation. The 6 Hz beat aims for theta, the dreamy, inward state between waking and sleep.",
 "Frequency sandwich":"Stillness with an open heart. 432 Hz gives a natural, settled base, 528 Hz adds warmth and love, and the 3 Hz beat draws you deep beneath them.",
 "Oracle room":"Recreates the sounding chamber of an ancient temple. These low tones aim to quiet the thinking mind and carry you toward trance, as chanting there once did.",
@@ -1223,13 +1273,14 @@ Raising your frequency|Grounding, then up the solfeggio scale as the beat climbs
 Central Sun and Gaia|Earth and Sun tones: release to both, rest, then receive from both|2>0.5 136.1 68.05/65 B7.83 temple.4 ~Sit tall. A cord of light joins you to the Earth below and the Sun above.;2>0.5 136.1 210.42/34 B6 temple.4 ~Gather up everything you are ready to give back.;3>1 194.18 97.09/72 B4 b.2 cave.45 ~Breathe out. Let it pour down into Gaia.;3>1 126.22/50 252.44/34 504.88/16 963/8 B8 cath.45 ~Breathe out. Let the rest rise to the Central Sun.;1.5>0.5 136.1/35 B4 cath.55 ~Be empty. Be still.;3>1 97.09/75 194.18/50 291.27/28 B7.83 temple.45 ~Breathe in. Clean, warm energy rises from Gaia through your feet.;3>1 126.22/52 252.44/38 378.66/24 528/18 963/8 B10 cath.45 ~Breathe in. Golden light pours from the Central Sun through your crown.;4>0 136.1/60 126.22/34 194.18/34 272.2/28 528/18 B7.83 crystal ding cath.5 ~Let them meet in your heart, and shine.
 Waking gently|From 4 Hz up to 14, with the tone rising too|2>2 136.1 B4 b.15 cave.3;2>2 162 B6 p.1 temple.3;2>2 216 B8 p.1 temple.25;3>1 256 B10 p.1 room.2;4>0 288 B14 room.2
 Sonic caffeine|Crawford Hart's 45-minute study session|5>0.2 250 B18 p.4 off;4>0.2 250 B22 p.4 off;6>0.2 250 B30 p.4 off;2>0.2 250 B33 p.4 off;3>0.2 250 B22 p.4 off;10>0.2 250 B30 p.4 off;5>0.2 250 B33 p.4 off;5>3 250 B30 p.4 off;2>0 250 B14 p.4 off
+A circle of bowls|Six crystal bowls join one by one over a low tone, sing together, then fall silent|1>0.2 64/60 crystal circ.12 cath.5 ~Listen to the low tone. It stays with you throughout.;1.5>0.3 64/60 128/50! crystal circ.12 cath.5 ~The first bowl begins.;1.5>0.3 64/60 128/50! 192/44! crystal circ.12 cath.5 ~A second joins, a fifth above.;1.5>0.3 64/60 128/50! 192/44! 288/34! crystal circ.12 cath.5 ~A third. Let it open your chest.;1.5>0.3 64/60 128/50! 192/44! 288/34! 216/36! crystal circ.12 cath.5 ~A fourth. Soften your face.;1.5>0.3 64/60 128/50! 192/44! 288/34! 216/36! 324/28! crystal circ.12 cath.5 ~A fifth. There is room for all of them.;5>0.6 64/60 128/50! 192/44! 288/34! 216/36! 324/28! 486/20! crystal circ.12 cath.5 ~All six sing. Rest in the middle of the circle.;2>0.6 64/60 128/50! 192/40! crystal circ.12 cath.5 ~One after another, they fall silent.;2>0.6 64/60 128/46! crystal circ.12 cath.5 ~One bowl is left.;2>0 64/60 crystal cath.5 ~Only the low tone, and you.
 `;
 const jmin=j=>j.steps.reduce((a,s)=>a+ +s.hold+ +s.glide,0);
 const JOURN=JSRC.trim().split('\n').map(l=>{const [name,note,src]=l.split('|');return {name,note,steps:src.split(';').map(s=>{const [rec,say]=s.split('~'),m=rec.trim().match(/^([\d.]+)>([\d.]+) (.*)$/);return {hold:+m[1],glide:+m[2],p:cook(m[3]),say:say?.trim()||''}})}});
 for(const [n,l] of Object.entries({'Through the focus levels':['Settle in','Focus 3, mind and body in step','Focus 10, mind awake, body asleep','Focus 12, expanded awareness','Focus 15, no time','Focus 21, the bridge','Coming home'],'Rising through the centres':['Root, safety','Sacral, feeling','Solar plexus, will','Heart, love','Throat, truth','Third eye, insight','Crown, spirit'],'Four chakra chords':['Solar plexus and heart','Sacral and throat','Root and third eye','Root, heart and crown'],'Nine solfeggio':['Ease','Restore','Release','Change','Transform','Connect','Express','See','Unite'],'One to nine':NAMES9(),'Voyage past the planets':['Sun','Mercury','Venus','Earth','Moon','Mars','Jupiter','Saturn','Uranus','Neptune'],'Slow body scan':['Legs','Chest','Lower back','Between the shoulders','Neck and shoulders','Head'],'Blood to blueprint':['Renew the blood','Cleanse the organs','Nourish the marrow','Return to the blueprint','Rest in the source']}))JOURN.find(j=>j.name===n).steps.forEach((s,i)=>s.say=l[i]);
 JOURN.forEach((j,i)=>IDS.set('j:'+j.name,()=>ACT.jplay('j'+i)));
 const jnote=j=>`${mins(jmin(j))}, ${j.steps.length} steps. ${j.note||'Your own journey'}`;
-const snap=()=>clone({layers:S.layers,noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,start:singV?'sing':'play'});
+const snap=()=>clone({layers:kept(),noise:S.noise,beat:S.beat,space:S.space,bowl:S.bowl,start:bowls.size&&!playing?'sing':'play'});
 
 /* a session is either a journey or a count of strikes. Both follow the audio clock, so a sleeping tab keeps time */
 let J=null,M=null,beatN=0;
@@ -1239,17 +1290,18 @@ function startJ(j,id){const steps=clone(j.steps);if(!steps.length)return;steps.f
  const bin=steps.some(s=>s.p.beat.mode==='binaural');J={name:j.name,steps,total:t,pos:0,k:0,done:0,bin,last:A.x.currentTime};if(bin)jset(steps[0].p,1);if(S.bells||steps[0].p.ding)strike(steps[0].p.ding?2:1);drawSes();room();drawPanel('saved');keep()}
 function jcommon(p,sec){S.noise={...p.noise};S.beat={...p.beat,mode:J.bin?'binaural':p.beat.mode};S.space={...p.space};S.bowl={...base.bowl,...p.bowl};XF=sec;setNoise();setSpace();setBeat();sync();singTune(.3);XF=0}
 function jset(p,sec=1){const L=p.layers;S.layers.splice(L.length);L.forEach((l,i)=>{const o={...clone(l),...(J.bin?{beat:bv(p,l)}:{})};S.layers[i]?(delete S.layers[i].beat,Object.assign(S.layers[i],o)):S.layers.push(o)});S.sel=clamp(S.sel,0,S.layers.length-1);jcommon(p,sec);
- const want=p.start==='sing';if(want!==!!singV&&(playing||singV)){XF=Math.max(sec,4);want?sing(true):play(true);XF=0}}
-function jglide(a,b,u){const e=u*u*(3-2*u),n=Math.max(a.layers.length,b.layers.length);for(let i=0;i<n;i++){const x=a.layers[i],y=b.layers[i],l=S.layers[i]||(S.layers[i]={...clone(y),vol:0});
+ if(!playing&&!bowls.size)return;const W=wants(p,S.layers),steady=p.start!=='sing';if(steady!==playing||W.length!==bowls.size||W.some(l=>!bowls.has(l))){XF=steady!==playing?Math.max(sec,4):0;singers(W,{steady,tapped:tapStart()});XF=0}}
+function jglide(a,b,u){const e=u*u*(3-2*u),n=Math.max(a.layers.length,b.layers.length),join=[];for(let i=0;i<n;i++){const x=a.layers[i],y=b.layers[i],l=S.layers[i]||(S.layers[i]={...clone(y),vol:0});if(!x&&y?.sing&&!bowls.has(l)&&(playing||bowls.size))join.push(l);
   l.note=null;l.hz=x&&y?x.hz*(y.hz/x.hz)**e:(x||y).hz;l.vol=mixv(x?x.vol:0,y?y.vol:0,e);l.bal=mixv(x?x.bal:y.bal,y?y.bal:x.bal,e);if(x&&y&&e>.5)l.wave=y.wave;if(J.bin)l.beat=mixv(x?bv(a,x):bv(b,y),y?bv(b,y):bv(a,x),e)}
  const h=e<.5?a:b;S.noise={white:mixv(a.noise.white,b.noise.white,e),pink:mixv(a.noise.pink,b.noise.pink,e),brown:mixv(a.noise.brown,b.noise.brown,e)};S.beat={mode:J.bin?'binaural':h.beat.mode,hz:a.beat.mode===b.beat.mode?mixv(a.beat.hz,b.beat.hz,e):h.beat.hz};S.space={kind:h.space.kind,mix:mixv(a.space.mix,b.space.mix,e)};
+ if(join.length)singers([...bowls.keys(),...join],{tapped:tapStart()});
  XF=1.2;setNoise();setSpace();setBeat();sync();singTune(.3);XF=0}
-function jtick(){const t=A.x.currentTime,dt=t-J.last;J.last=t;if(!(playing||singV))return;J.pos+=Math.max(0,dt);if(J.pos>=J.total){const n=J.name;J=null;quiet(8,true);drawSes();room();all();toast(`${n} is complete`);return}
+function jtick(){const t=A.x.currentTime,dt=t-J.last;J.last=t;if(!(playing||bowls.size))return;J.pos+=Math.max(0,dt);if(J.pos>=J.total){const n=J.name;J=null;quiet(8,true);drawSes();room();all();toast(`${n} is complete`);return}
  let k=J.steps.findIndex((s,i)=>J.pos<(J.steps[i+1]?.at??1e9));const s=J.steps[k],nx=J.steps[k+1];
  if(k!==J.k){J.k=k;if(s.p.ding)strike(2)}
  if(J.pos>s.rest&&nx){J.done=-1;jglide(s.p,nx.p,clamp((J.pos-s.rest)/(nx.at-s.rest),0,1));if(beatN%4===0&&!drag){drawRim();drawRead();drawChips()}}
  else if(J.done!==k){J.done=k;jset(s.p,1);all()}}
-const quiet=(sec,bell)=>{XF=sec;singV?sing(false):playing&&play(false);XF=0;if(bell&&S.bells)setTimeout(()=>strike(),sec*900)};
+const quiet=(sec,bell)=>{XF=sec;rest();held=null;XF=0;if(bell&&S.bells)setTimeout(()=>strike(),sec*900)};
 /* mala */
 function startM(){endJ();M={n:+S.mala.n,i:0,gap:S.mala.gap,next:0};audio();M.next=A.x.currentTime+.15;clearInterval(evT);drawBeads();drawSes();room()}
 function mtick(){const t=A.x.currentTime;if(t<M.next)return;if(M.i>=M.n){const n=M.n;M=null;quiet(6,false);if(S.bells)strike(.5);drawBeads();drawSes();room();every();toast(`${n} strikes complete`);return}
@@ -1356,7 +1408,7 @@ const zoomTo=z=>{if(S.view!=='water'&&S.view!=='sand')return;S.zm[S.view]=Math.r
 addEventListener('wheel',e=>{if(!FS)return;e.preventDefault();zoomTo(S.zm[S.view]*Math.exp(-e.deltaY*.002))},{passive:false});
 {const pts=new Map;let d0=0,z0=1;const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)},off=e=>{pts.delete(e.pointerId)};addEventListener('pointerdown',e=>{if(!FS)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){d0=dist();z0=S.zm[S.view]||1}});addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&d0)zoomTo(z0*dist()/d0)});addEventListener('pointerup',off);addEventListener('pointercancel',off)}
 let wake=null,barT;const nudgeBar=()=>{const b=$('#fsb');b.classList.add('on');clearTimeout(barT);barT=setTimeout(()=>b.classList.remove('on'),3200)};
-const drawFs=()=>{$('#fsb').innerHTML=`<button data-act="play">${playing?'Pause':'Play'}</button><button data-act="sing">${singV?'Stop singing':'Sing'}</button><span><button data-act="vprev" aria-label="Previous visual">‹</button><b>${VIEWS[S.view]}</b><button data-act="vnext" aria-label="Next visual">›</button></span>${S.view==='water'||S.view==='sand'?`<span><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><b>${Math.round(S.zm[S.view]*100)}%</b><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></span>`:''}<button data-act="full">Exit</button>`};
+const drawFs=()=>{$('#fsb').innerHTML=`<button data-act="play">${playing?'Pause':'Play'}</button><button data-act="sing">${allSung()?'Stop singing':S.layers.length>1?'Sing all':'Sing'}</button><span><button data-act="vprev" aria-label="Previous visual">‹</button><b>${VIEWS[S.view]}</b><button data-act="vnext" aria-label="Next visual">›</button></span>${S.view==='water'||S.view==='sand'?`<span><button data-act="zoom" data-v="-1" aria-label="Zoom out">−</button><b>${Math.round(S.zm[S.view]*100)}%</b><button data-act="zoom" data-v="1" aria-label="Zoom in">+</button></span>`:''}<button data-act="full">Exit</button>`};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&FS)full(false);else fit()});
 document.addEventListener('pointermove',()=>FS&&nudgeBar());document.addEventListener('pointerdown',()=>FS&&nudgeBar());
 document.addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range])'))return;if(e.key==='Escape'&&FS)full(false);else if((e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey&&!document.querySelector('dialog[open]'))full()});
@@ -1387,7 +1439,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='pn'||t.id==='p
 document.addEventListener('change',e=>{if(e.target.id==='dd')drawPanel('numbers');if(e.target.dataset.j)drawPanel('saved')});
 document.addEventListener('submit',e=>{if(e.target.id!=='jf')return;const d=S.jdraft,name=$('#jn').value.trim()||tx(`Journey ${S.jmine.length+1}`),j={name,steps:clone(d.steps)};d.edit!=null?S.jmine[d.edit]=j:S.jmine.unshift(j);S.jdraft={name:'',steps:[]};toast(`Saved ${name}`);redo('saved')});
 dress();
-setTimeout(()=>SHELL?.ready(REL.build),300);window.tarn={sleep(v){DOZE=v},toggle(){singV?sing(false):play()},pause(){singV?sing(false):playing&&play(false)},play(){if(!playing&&!singV)play(true)},back(){const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(FS){full(false);return true}return false}};
+setTimeout(()=>SHELL?.ready(REL.build),300);window.tarn={sleep(v){DOZE=v},toggle(){playing||bowls.size?rest():carryOn()},pause(){if(playing||bowls.size)rest()},play(){if(!playing&&!bowls.size)carryOn()},back(){const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(FS){full(false);return true}return false}};
 speak();all();fit();requestAnimationFrame(frame);
 }
 </script>
